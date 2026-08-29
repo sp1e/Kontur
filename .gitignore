@@ -1,0 +1,14 @@
+# .NET
+bin/
+obj/
+*.user
+artifacts/
+
+# Node / UI
+node_modules/
+ui/dist/
+
+# Local
+*.wav
+!Kontur.Tests/fixtures/*.wav
+.vs/
