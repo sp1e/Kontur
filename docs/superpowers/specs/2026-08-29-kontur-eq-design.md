@@ -169,7 +169,7 @@ Output mixing coefficients per filter type, with `A = 10^(gainDb / 40)`:
 |---|---|---|---|---|---|
 | Lowpass | tan(pi f0/fs) | 1/Q | 0 | 0 | 1 |
 | Highpass | tan(pi f0/fs) | 1/Q | 1 | -k | -1 |
-| Bandpass | tan(pi f0/fs) | 1/Q | 0 | 1 | 0 |
+| Bandpass | tan(pi f0/fs) | 1/Q | 0 | k | 0 |
 | Notch | tan(pi f0/fs) | 1/Q | 1 | -k | 0 |
 | Allpass | tan(pi f0/fs) | 1/Q | 1 | -2k | 0 |
 | Bell | tan(pi f0/fs) | 1/(Q A) | 1 | k (A^2 - 1) | 0 |
@@ -180,6 +180,13 @@ Output mixing coefficients per filter type, with `A = 10^(gainDb / 40)`:
 correctness.** They are validated in Phase 1 against analytically evaluated RBJ
 cookbook transfer functions (Section 8.1). If a form is wrong, the golden vectors fail
 and the form is corrected — that is the entire point of building the vectors first.
+
+**Bandpass normalisation.** The SVF's raw `v1` output (`m1 = 1`) is the constant-skirt-gain
+bandpass, whose peak gain at `f0` is exactly `Q` — measured as 20*log10(Q) to within 1e-4 dB at
+Q = 0.707, 1.4, 4, 16 and 40. A user raising Q from 1 to 40 would get a 32 dB level jump from a
+filter that should be unity-gain. `m1 = k` normalises the peak to unity and matches the RBJ
+constant-0-dB-peak bandpass exactly. The table above carries the normalised form; do not
+"simplify" it back to 1.
 
 Two of the user-facing band types in Section 4.2 are not primitives in the table above:
 
@@ -411,11 +418,21 @@ function `|H(e^(j*omega))|`.
   +12, +24} dB; Q in {0.3, 0.707, 1.4, 4, 16, 40}; fs in {44100, 48000, 96000, 192000}
 - Tolerance: plus/minus 0.01 dB from 20 Hz to 0.45*fs; plus/minus 0.05 dB above that
 
-Some extreme cells — very high Q at very low frequency and very high sample rate, where
-double-precision conditioning genuinely degrades — may not meet that tolerance. **Any
-cell granted a relaxed tolerance must be named explicitly in the test file alongside its
-measured deviation and the reason.** A tolerance is never widened globally to make a
-suite go green; that is how a project ends up publishing a filter that delivers -3.27 dB
+**Nulls are excluded from the dB comparison.** Notch at `f0`, bandpass at DC and Nyquist, and
+highpass at DC are infinitely deep; a dB difference there is a floating-point artefact, not a
+disagreement. Any probe point where either response falls below **-80 dB (linear 1e-4)** is
+skipped. Without this rule the suite reports 434 dB "errors" at a notch centre and no filter
+ever passes.
+
+**Measured headroom.** The full grid was swept during design, before any C# existed: 4 992
+filter configurations, roughly 990 000 probe points, nulls excluded and bandpass normalised.
+Worst-case agreement was **1.34e-07 dB**, giving the 0.01 dB tolerance about **75 000x** of
+headroom. No cell requires a relaxed tolerance, so the escape hatch below should never fire —
+if it does, something is wrong with the implementation rather than with the tolerance.
+
+Should an extreme cell nonetheless miss the tolerance, **it must be named explicitly in the test
+file alongside its measured deviation and the reason.** A tolerance is never widened globally to
+make a suite go green; that is how a project ends up publishing a filter that delivers -3.27 dB
 of a -12 dB request.
 
 **This is the test that would have caught the -3.27 dB defect described in Section 4.4.**
