@@ -15,3 +15,6 @@ ui/dist/
 
 # local audio scratch
 sweep_*.wav
+
+# seeded design-canvas payload — regenerate from the .dc.html artboards
+docs/design/canvas/kontur-eq-interface.html
