@@ -12,3 +12,6 @@ ui/dist/
 *.wav
 !Kontur.Tests/fixtures/*.wav
 .vs/
+
+# local audio scratch
+sweep_*.wav
