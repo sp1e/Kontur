@@ -1,0 +1,206 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --ground:#0B1220; --surface:#111A2B; --raised:#16223A;
+  --ink:#E8EDF7; --ink-2:#AAB6CC; --ink-3:#78849B;
+  --rule:#25324B; --rule-strong:#3A4A69;
+  --eq:#5C89FF; --measured:#E08A55; --target:#5FBFA4;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --sans:Jost,"Century Gothic",Futura,system-ui,sans-serif;
+  --serif:"Source Serif 4",Georgia,serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#0B1220;color:#E8EDF7;font-family:var(--sans);
+     font-size:13px;-webkit-font-smoothing:antialiased}
+a{color:var(--eq)} a:hover{color:#7BA0FF}
+.app{width:1440px;height:900px;display:flex;flex-direction:column;background:var(--ground)}
+.lbl{font-family:var(--sans);font-size:10.5px;font-weight:500;letter-spacing:.12em;
+     text-transform:uppercase;color:var(--ink-3)}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.prose{font-family:var(--serif);font-size:15px;line-height:1.5;color:var(--ink-2)}
+.bar{height:48px;flex:none;display:flex;align-items:center;
+     border-bottom:1px solid var(--rule);background:var(--surface);padding:0 16px}
+.brand{font-family:var(--sans);font-weight:600;font-size:15px;letter-spacing:.16em;
+       color:var(--ink);padding-right:16px;margin-right:16px;border-right:1px solid var(--rule)}
+.stat{display:flex;flex-direction:column;gap:2px;padding:0 14px;border-right:1px solid var(--rule)}
+.stat .k{font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-3);
+         font-family:var(--sans);font-weight:500}
+.stat .v{font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.stat .v.dim{color:var(--ink-2)}
+.spacer{flex:1}
+.btn{font-family:var(--sans);font-size:10.5px;font-weight:500;letter-spacing:.12em;
+     text-transform:uppercase;padding:7px 13px;border:1px solid var(--rule-strong);
+     border-radius:2px;background:transparent;color:var(--ink-2);margin-left:8px}
+.btn.on{background:var(--eq);border-color:var(--eq);color:#06101F}
+.btn.warn{border-color:var(--measured);color:var(--measured)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;
+      padding:4px 9px;border:1px solid var(--rule);border-radius:2px;color:var(--ink-2)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--target);flex:none}
+.plotwrap{flex:none;padding:20px 32px 8px;background:var(--ground)}
+svg{display:block}
+.tabs{height:38px;flex:none;display:flex;align-items:center;padding:0 32px;
+      border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);background:var(--surface)}
+.tab{font-family:var(--sans);font-size:11px;font-weight:500;letter-spacing:.12em;
+     text-transform:uppercase;padding:0 18px;height:100%;display:flex;align-items:center;
+     color:var(--ink-3);border-right:1px solid var(--rule)}
+.tab.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--eq)}
+.tog{display:flex;gap:6px;margin-left:22px;align-items:center}
+.tog span{font-family:var(--sans);font-size:10px;font-weight:500;letter-spacing:.1em;
+          text-transform:uppercase;padding:4px 9px;border:1px solid var(--rule);
+          border-radius:2px;color:var(--ink-3)}
+.tog span.on{color:var(--ink);border-color:var(--rule-strong);background:var(--raised)}
+.tog span.plain{border:0;padding:0;color:var(--ink-3)}
+.meters{display:flex;align-items:center;gap:10px;margin-left:auto}
+.meter{width:74px;height:7px;background:var(--raised);border:1px solid var(--rule);
+       border-radius:1px;position:relative;overflow:hidden}
+.meter i{position:absolute;left:0;top:0;bottom:0;background:var(--target);display:block}
+.meter i.hot{background:var(--measured)}
+.lower{flex:1;display:flex;min-height:0}
+.strip{width:560px;flex:none;border-right:1px solid var(--rule);padding:16px 20px;
+       display:flex;flex-direction:column;gap:14px;background:var(--surface)}
+.striphead{display:flex;align-items:baseline;gap:10px}
+.striphead b{font-family:var(--sans);font-size:13px;font-weight:600;letter-spacing:.1em;
+             text-transform:uppercase;color:var(--eq)}
+.fields{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--rule);
+        border:1px solid var(--rule);border-radius:2px}
+.fld{background:var(--surface);padding:9px 11px;display:flex;flex-direction:column;gap:4px}
+.fld .k{font-family:var(--sans);font-size:9px;font-weight:500;letter-spacing:.13em;
+        text-transform:uppercase;color:var(--ink-3)}
+.fld .v{font-family:var(--mono);font-size:15px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.fld .v small{font-size:10px;color:var(--ink-3);margin-left:3px}
+.fld.sel{background:var(--raised)}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-family:var(--sans);font-size:10px;font-weight:500;letter-spacing:.1em;
+      text-transform:uppercase;padding:5px 10px;border:1px solid var(--rule);
+      border-radius:2px;color:var(--ink-3)}
+.chip.on{color:var(--ink);border-color:var(--rule-strong);background:var(--raised)}
+.chip.solo{color:var(--measured);border-color:var(--measured)}
+.list{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--ground)}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th{font-family:var(--sans);font-size:9px;font-weight:600;letter-spacing:.11em;
+   text-transform:uppercase;color:var(--ink-3);text-align:right;padding:8px 12px;
+   border-bottom:1px solid var(--rule-strong);background:var(--surface)}
+th:nth-child(1),th:nth-child(2){text-align:left}
+td{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12px;
+   text-align:right;padding:6px 12px;border-bottom:1px solid var(--rule);color:var(--ink-2)}
+td:nth-child(1){color:var(--ink-3)}
+td:nth-child(1),td:nth-child(2){text-align:left}
+tr.on td{background:var(--raised);color:var(--ink)}
+tr.on td:nth-child(1){color:var(--eq)}
+tr.off td{color:var(--ink-3);opacity:.55}
+.legend{display:flex;gap:16px;padding:8px 32px;border-top:1px solid var(--rule);
+        background:var(--surface);align-items:center}
+.legend span{display:flex;align-items:center;gap:7px;font-family:var(--sans);
+             font-size:10px;letter-spacing:.06em;color:var(--ink-3)}
+.key{width:16px;height:0;border-top-width:2px;border-top-style:solid;flex:none}
+
+.warnbar{display:flex;align-items:center;gap:16px;background:#33231A;
+         border-top:1px solid var(--measured);border-bottom:1px solid var(--measured);
+         padding:13px 32px}
+.warnbar .t{font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.11em;
+            text-transform:uppercase;color:var(--measured);white-space:nowrap}
+.opts{display:flex;gap:1px;background:var(--rule);border:1px solid var(--rule);
+      border-radius:2px;margin:16px 32px 0}
+.opt{background:var(--surface);padding:14px 18px;flex:1;display:flex;flex-direction:column;gap:6px}
+.opt.pick{background:var(--raised);box-shadow:inset 2px 0 0 var(--eq)}
+.opt .h{font-family:var(--sans);font-size:11px;font-weight:600;letter-spacing:.11em;
+        text-transform:uppercase;color:var(--ink)}
+.opt .c{font-family:var(--mono);font-size:17px;font-variant-numeric:tabular-nums;color:var(--eq)}
+.opt .d{font-family:var(--serif);font-size:12.5px;line-height:1.45;color:var(--ink-3)}
+</style>
+</helmet>
+<div class="app">
+<div class="bar">
+  <div class="brand">KONTUR</div>
+  <div class="stat"><div class="k">Device</div><div class="v">Momentum 5 Wireless</div></div>
+  <div class="stat"><div class="k">Link</div><div class="v dim">USB-C &middot; 96 kHz &middot; 24-bit</div></div>
+  <div class="stat"><div class="k">Mode</div><div class="v"><span class="pill"><i class="dot"></i>LINEAR PHASE</span></div></div>
+  <div class="stat"><div class="k">Latency</div><div class="v">50.0 ms</div></div>
+  <div class="stat"><div class="k">Preamp</div><div class="v">0.0 dB</div></div>
+  <div class="spacer"></div>
+  <div class="btn warn">Latency capped</div>
+  <div class="btn">A / B</div>
+  <div class="btn">Bypass</div>
+</div>
+<div class="plotwrap"><svg viewBox="0 0 1376 466" width="1376" height="466" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Frequency response from 20 Hz to 20 kHz, plus or minus 30 dB"><line x1="0.0" y1="0" x2="0.0" y2="440" stroke="#25324B" stroke-width="1" opacity="0.9"/>
+<line x1="80.8" y1="0" x2="80.8" y2="440" stroke="#25324B" stroke-width="1" opacity="0.45"/>
+<line x1="138.1" y1="0" x2="138.1" y2="440" stroke="#25324B" stroke-width="1" opacity="0.45"/>
+<line x1="182.5" y1="0" x2="182.5" y2="440" stroke="#25324B" stroke-width="1" opacity="0.9"/>
+<line x1="249.5" y1="0" x2="249.5" y2="440" stroke="#25324B" stroke-width="1" opacity="0.45"/>
+<line x1="320.6" y1="0" x2="320.6" y2="440" stroke="#25324B" stroke-width="1" opacity="0.9"/>
+<line x1="458.7" y1="0" x2="458.7" y2="440" stroke="#25324B" stroke-width="1" opacity="0.9"/>
+<line x1="539.4" y1="0" x2="539.4" y2="440" stroke="#25324B" stroke-width="1" opacity="0.45"/>
+<line x1="596.7" y1="0" x2="596.7" y2="440" stroke="#25324B" stroke-width="1" opacity="0.45"/>
+<line x1="641.2" y1="0" x2="641.2" y2="440" stroke="#25324B" stroke-width="1" opacity="0.9"/>
+<line x1="708.2" y1="0" x2="708.2" y2="440" stroke="#25324B" stroke-width="1" opacity="0.45"/>
+<line x1="779.3" y1="0" x2="779.3" y2="440" stroke="#25324B" stroke-width="1" opacity="0.9"/>
+<line x1="917.3" y1="0" x2="917.3" y2="440" stroke="#25324B" stroke-width="1" opacity="0.9"/>
+<line x1="998.1" y1="0" x2="998.1" y2="440" stroke="#25324B" stroke-width="1" opacity="0.45"/>
+<line x1="1055.4" y1="0" x2="1055.4" y2="440" stroke="#25324B" stroke-width="1" opacity="0.45"/>
+<line x1="1099.9" y1="0" x2="1099.9" y2="440" stroke="#25324B" stroke-width="1" opacity="0.9"/>
+<line x1="1166.9" y1="0" x2="1166.9" y2="440" stroke="#25324B" stroke-width="1" opacity="0.45"/>
+<line x1="1237.9" y1="0" x2="1237.9" y2="440" stroke="#25324B" stroke-width="1" opacity="0.9"/>
+<line x1="1376.0" y1="0" x2="1376.0" y2="440" stroke="#25324B" stroke-width="1" opacity="0.9"/>
+<text x="0.0" y="457" fill="#78849B" font-size="10" font-family="IBM Plex Mono,monospace" text-anchor="middle">20</text>
+<text x="182.5" y="457" fill="#78849B" font-size="10" font-family="IBM Plex Mono,monospace" text-anchor="middle">50</text>
+<text x="320.6" y="457" fill="#78849B" font-size="10" font-family="IBM Plex Mono,monospace" text-anchor="middle">100</text>
+<text x="458.7" y="457" fill="#78849B" font-size="10" font-family="IBM Plex Mono,monospace" text-anchor="middle">200</text>
+<text x="641.2" y="457" fill="#78849B" font-size="10" font-family="IBM Plex Mono,monospace" text-anchor="middle">500</text>
+<text x="779.3" y="457" fill="#78849B" font-size="10" font-family="IBM Plex Mono,monospace" text-anchor="middle">1k</text>
+<text x="917.3" y="457" fill="#78849B" font-size="10" font-family="IBM Plex Mono,monospace" text-anchor="middle">2k</text>
+<text x="1099.9" y="457" fill="#78849B" font-size="10" font-family="IBM Plex Mono,monospace" text-anchor="middle">5k</text>
+<text x="1237.9" y="457" fill="#78849B" font-size="10" font-family="IBM Plex Mono,monospace" text-anchor="middle">10k</text>
+<text x="1376.0" y="457" fill="#78849B" font-size="10" font-family="IBM Plex Mono,monospace" text-anchor="middle">20k</text>
+<line x1="0" y1="440.0" x2="1376" y2="440.0" stroke="#25324B" stroke-width="1" opacity="0.6"/>
+<line x1="0" y1="366.7" x2="1376" y2="366.7" stroke="#25324B" stroke-width="1" opacity="0.6"/>
+<text x="6" y="362.7" fill="#78849B" font-size="9.5" font-family="IBM Plex Mono,monospace">-20</text>
+<line x1="0" y1="293.3" x2="1376" y2="293.3" stroke="#25324B" stroke-width="1" opacity="0.6"/>
+<text x="6" y="289.3" fill="#78849B" font-size="9.5" font-family="IBM Plex Mono,monospace">-10</text>
+<line x1="0" y1="220.0" x2="1376" y2="220.0" stroke="#3A4A69" stroke-width="1" opacity="1"/>
+<text x="6" y="216.0" fill="#78849B" font-size="9.5" font-family="IBM Plex Mono,monospace">+0</text>
+<line x1="0" y1="146.7" x2="1376" y2="146.7" stroke="#25324B" stroke-width="1" opacity="0.6"/>
+<text x="6" y="142.7" fill="#78849B" font-size="9.5" font-family="IBM Plex Mono,monospace">+10</text>
+<line x1="0" y1="73.3" x2="1376" y2="73.3" stroke="#25324B" stroke-width="1" opacity="0.6"/>
+<text x="6" y="69.3" fill="#78849B" font-size="9.5" font-family="IBM Plex Mono,monospace">+20</text>
+<line x1="0" y1="0.0" x2="1376" y2="0.0" stroke="#25324B" stroke-width="1" opacity="0.6"/>
+<text x="6" y="-4.0" fill="#78849B" font-size="9.5" font-family="IBM Plex Mono,monospace">+30</text><path d="M 0.0 220.0 L 4.3 220.0 L 8.6 220.0 L 12.9 220.0 L 17.3 220.0 L 21.6 220.0 L 25.9 220.0 L 30.2 220.0 L 34.5 220.0 L 38.8 220.0 L 43.1 220.0 L 47.4 220.0 L 51.8 220.0 L 56.1 220.0 L 60.4 220.0 L 64.7 220.0 L 69.0 220.0 L 73.3 220.0 L 77.6 220.0 L 82.0 220.1 L 86.3 220.1 L 90.6 220.1 L 94.9 220.1 L 99.2 220.1 L 103.5 220.1 L 107.8 220.1 L 112.2 220.1 L 116.5 220.1 L 120.8 220.1 L 125.1 220.1 L 129.4 220.1 L 133.7 220.1 L 138.0 220.1 L 142.3 220.1 L 146.7 220.1 L 151.0 220.1 L 155.3 220.1 L 159.6 220.1 L 163.9 220.2 L 168.2 220.2 L 172.5 220.2 L 176.9 220.2 L 181.2 220.2 L 185.5 220.2 L 189.8 220.2 L 194.1 220.3 L 198.4 220.3 L 202.7 220.3 L 207.0 220.3 L 211.4 220.3 L 215.7 220.4 L 220.0 220.4 L 224.3 220.5 L 228.6 220.5 L 232.9 220.6 L 237.2 220.6 L 241.6 220.7 L 245.9 220.8 L 250.2 220.9 L 254.5 221.0 L 258.8 221.1 L 263.1 221.3 L 267.4 221.5 L 271.7 221.8 L 276.1 222.2 L 280.4 222.7 L 284.7 223.3 L 289.0 224.2 L 293.3 225.6 L 297.6 227.6 L 301.9 230.8 L 306.3 236.3 L 310.6 246.7 L 314.9 267.3 L 319.2 302.6 L 323.5 289.7 L 327.8 258.3 L 332.1 242.2 L 336.5 234.0 L 340.8 229.5 L 345.1 226.7 L 349.4 225.0 L 353.7 223.9 L 358.0 223.1 L 362.3 222.5 L 366.6 222.1 L 371.0 221.7 L 375.3 221.5 L 379.6 221.3 L 383.9 221.1 L 388.2 221.0 L 392.5 220.8 L 396.8 220.7 L 401.2 220.7 L 405.5 220.6 L 409.8 220.5 L 414.1 220.5 L 418.4 220.4 L 422.7 220.4 L 427.0 220.4 L 431.3 220.3 L 435.7 220.3 L 440.0 220.3 L 444.3 220.3 L 448.6 220.2 L 452.9 220.2 L 457.2 220.2 L 461.5 220.2 L 465.9 220.2 L 470.2 220.2 L 474.5 220.2 L 478.8 220.1 L 483.1 220.1 L 487.4 220.1 L 491.7 220.1 L 496.1 220.1 L 500.4 220.1 L 504.7 220.1 L 509.0 220.1 L 513.3 220.1 L 517.6 220.1 L 521.9 220.1 L 526.2 220.1 L 530.6 220.1 L 534.9 220.1 L 539.2 220.1 L 543.5 220.1 L 547.8 220.1 L 552.1 220.1 L 556.4 220.1 L 560.8 220.1 L 565.1 220.0 L 569.4 220.0 L 573.7 220.0 L 578.0 220.0 L 582.3 220.0 L 586.6 220.0 L 590.9 220.0 L 595.3 220.0 L 599.6 220.0 L 603.9 220.0 L 608.2 220.0 L 612.5 220.0 L 616.8 220.0 L 621.1 220.0 L 625.5 220.0 L 629.8 220.0 L 634.1 220.0 L 638.4 220.0 L 642.7 220.0 L 647.0 220.0 L 651.3 220.0 L 655.6 220.0 L 660.0 220.0 L 664.3 220.0 L 668.6 220.0 L 672.9 220.0 L 677.2 220.0 L 681.5 220.0 L 685.8 220.0 L 690.2 220.0 L 694.5 220.0 L 698.8 220.0 L 703.1 220.0 L 707.4 220.0 L 711.7 220.0 L 716.0 220.0 L 720.4 220.0 L 724.7 220.0 L 729.0 220.0 L 733.3 220.0 L 737.6 220.0 L 741.9 220.0 L 746.2 220.0 L 750.5 220.0 L 754.9 220.0 L 759.2 220.0 L 763.5 220.0 L 767.8 220.0 L 772.1 220.0 L 776.4 220.0 L 780.7 220.0 L 785.1 220.0 L 789.4 220.0 L 793.7 220.0 L 798.0 220.0 L 802.3 220.0 L 806.6 220.0 L 810.9 220.0 L 815.2 220.0 L 819.6 220.0 L 823.9 220.0 L 828.2 220.0 L 832.5 220.0 L 836.8 220.0 L 841.1 220.0 L 845.4 220.0 L 849.8 220.0 L 854.1 220.0 L 858.4 220.0 L 862.7 220.0 L 867.0 220.0 L 871.3 220.0 L 875.6 220.0 L 879.9 220.0 L 884.3 220.0 L 888.6 220.0 L 892.9 220.0 L 897.2 220.0 L 901.5 220.0 L 905.8 220.0 L 910.1 220.0 L 914.5 220.0 L 918.8 220.0 L 923.1 220.0 L 927.4 220.0 L 931.7 220.0 L 936.0 220.0 L 940.3 220.0 L 944.7 220.0 L 949.0 220.0 L 953.3 220.0 L 957.6 220.0 L 961.9 220.0 L 966.2 220.0 L 970.5 220.0 L 974.8 220.0 L 979.2 220.0 L 983.5 220.0 L 987.8 220.0 L 992.1 220.0 L 996.4 220.0 L 1000.7 220.0 L 1005.0 220.0 L 1009.4 220.0 L 1013.7 220.0 L 1018.0 220.0 L 1022.3 220.0 L 1026.6 220.0 L 1030.9 220.0 L 1035.2 220.0 L 1039.5 220.0 L 1043.9 220.0 L 1048.2 220.0 L 1052.5 220.0 L 1056.8 220.0 L 1061.1 220.0 L 1065.4 220.0 L 1069.7 220.0 L 1074.1 220.0 L 1078.4 220.0 L 1082.7 220.0 L 1087.0 220.0 L 1091.3 220.0 L 1095.6 220.0 L 1099.9 220.0 L 1104.3 220.0 L 1108.6 220.0 L 1112.9 220.0 L 1117.2 220.0 L 1121.5 220.0 L 1125.8 220.0 L 1130.1 220.0 L 1134.4 220.0 L 1138.8 220.0 L 1143.1 220.0 L 1147.4 220.0 L 1151.7 220.0 L 1156.0 220.0 L 1160.3 220.0 L 1164.6 220.0 L 1169.0 220.0 L 1173.3 220.0 L 1177.6 220.0 L 1181.9 220.0 L 1186.2 220.0 L 1190.5 220.0 L 1194.8 220.0 L 1199.1 220.0 L 1203.5 220.0 L 1207.8 220.0 L 1212.1 220.0 L 1216.4 220.0 L 1220.7 220.0 L 1225.0 220.0 L 1229.3 220.0 L 1233.7 220.0 L 1238.0 220.0 L 1242.3 220.0 L 1246.6 220.0 L 1250.9 220.0 L 1255.2 220.0 L 1259.5 220.0 L 1263.8 220.0 L 1268.2 220.0 L 1272.5 220.0 L 1276.8 220.0 L 1281.1 220.0 L 1285.4 220.0 L 1289.7 220.0 L 1294.0 220.0 L 1298.4 220.0 L 1302.7 220.0 L 1307.0 220.0 L 1311.3 220.0 L 1315.6 220.0 L 1319.9 220.0 L 1324.2 220.0 L 1328.6 220.0 L 1332.9 220.0 L 1337.2 220.0 L 1341.5 220.0 L 1345.8 220.0 L 1350.1 220.0 L 1354.4 220.0 L 1358.7 220.0 L 1363.1 220.0 L 1367.4 220.0 L 1371.7 220.0 L 1376.0 220.0" fill="none" stroke="#5C89FF" stroke-width="1.5" stroke-dasharray="6 4" opacity="0.55"/><path d="M 0.0 220.0 L 4.3 220.0 L 8.6 220.0 L 12.9 220.0 L 17.3 220.0 L 21.6 220.0 L 25.9 220.0 L 30.2 220.0 L 34.5 220.0 L 38.8 220.0 L 43.1 220.0 L 47.4 220.0 L 51.8 220.0 L 56.1 220.0 L 60.4 220.0 L 64.7 220.0 L 69.0 220.0 L 73.3 220.0 L 77.6 220.0 L 82.0 220.1 L 86.3 220.1 L 90.6 220.1 L 94.9 220.1 L 99.2 220.1 L 103.5 220.1 L 107.8 220.1 L 112.2 220.1 L 116.5 220.1 L 120.8 220.1 L 125.1 220.1 L 129.4 220.1 L 133.7 220.1 L 138.0 220.1 L 142.3 220.1 L 146.7 220.1 L 151.0 220.1 L 155.3 220.1 L 159.6 220.2 L 163.9 220.2 L 168.2 220.2 L 172.5 220.2 L 176.9 220.2 L 181.2 220.2 L 185.5 220.2 L 189.8 220.2 L 194.1 220.3 L 198.4 220.3 L 202.7 220.4 L 207.0 220.4 L 211.4 220.5 L 215.7 220.5 L 220.0 220.6 L 224.3 220.6 L 228.6 220.7 L 232.9 220.7 L 237.2 220.7 L 241.6 220.8 L 245.9 220.8 L 250.2 220.9 L 254.5 221.1 L 258.8 221.4 L 263.1 221.8 L 267.4 222.5 L 271.7 223.4 L 276.1 224.6 L 280.4 226.2 L 284.7 228.1 L 289.0 230.4 L 293.3 233.0 L 297.6 235.8 L 301.9 238.6 L 306.3 241.2 L 310.6 243.4 L 314.9 244.8 L 319.2 245.2 L 323.5 244.5 L 327.8 242.8 L 332.1 240.3 L 336.5 237.3 L 340.8 234.1 L 345.1 231.1 L 349.4 228.4 L 353.7 226.3 L 358.0 224.6 L 362.3 223.4 L 366.6 222.6 L 371.0 222.1 L 375.3 221.7 L 379.6 221.4 L 383.9 221.2 L 388.2 221.0 L 392.5 220.9 L 396.8 220.8 L 401.2 220.7 L 405.5 220.6 L 409.8 220.6 L 414.1 220.5 L 418.4 220.5 L 422.7 220.4 L 427.0 220.4 L 431.3 220.3 L 435.7 220.3 L 440.0 220.3 L 444.3 220.3 L 448.6 220.2 L 452.9 220.2 L 457.2 220.2 L 461.5 220.2 L 465.9 220.2 L 470.2 220.2 L 474.5 220.2 L 478.8 220.2 L 483.1 220.1 L 487.4 220.1 L 491.7 220.1 L 496.1 220.1 L 500.4 220.1 L 504.7 220.1 L 509.0 220.1 L 513.3 220.1 L 517.6 220.1 L 521.9 220.1 L 526.2 220.1 L 530.6 220.1 L 534.9 220.1 L 539.2 220.1 L 543.5 220.1 L 547.8 220.1 L 552.1 220.1 L 556.4 220.1 L 560.8 220.1 L 565.1 220.0 L 569.4 220.0 L 573.7 220.0 L 578.0 220.0 L 582.3 220.0 L 586.6 220.0 L 590.9 220.0 L 595.3 220.0 L 599.6 220.0 L 603.9 220.0 L 608.2 220.0 L 612.5 220.0 L 616.8 220.0 L 621.1 220.0 L 625.5 220.0 L 629.8 220.0 L 634.1 220.0 L 638.4 220.0 L 642.7 220.0 L 647.0 220.0 L 651.3 220.0 L 655.6 220.0 L 660.0 220.0 L 664.3 220.0 L 668.6 220.0 L 672.9 220.0 L 677.2 220.0 L 681.5 220.0 L 685.8 220.0 L 690.2 220.0 L 694.5 220.0 L 698.8 220.0 L 703.1 220.0 L 707.4 220.0 L 711.7 220.0 L 716.0 220.0 L 720.4 220.0 L 724.7 220.0 L 729.0 220.0 L 733.3 220.0 L 737.6 220.0 L 741.9 220.0 L 746.2 220.0 L 750.5 220.0 L 754.9 220.0 L 759.2 220.0 L 763.5 220.0 L 767.8 220.0 L 772.1 220.0 L 776.4 220.0 L 780.7 220.0 L 785.1 220.0 L 789.4 220.0 L 793.7 220.0 L 798.0 220.0 L 802.3 220.0 L 806.6 220.0 L 810.9 220.0 L 815.2 220.0 L 819.6 220.0 L 823.9 220.0 L 828.2 220.0 L 832.5 220.0 L 836.8 220.0 L 841.1 220.0 L 845.4 220.0 L 849.8 220.0 L 854.1 220.0 L 858.4 220.0 L 862.7 220.0 L 867.0 220.0 L 871.3 220.0 L 875.6 220.0 L 879.9 220.0 L 884.3 220.0 L 888.6 220.0 L 892.9 220.0 L 897.2 220.0 L 901.5 220.0 L 905.8 220.0 L 910.1 220.0 L 914.5 220.0 L 918.8 220.0 L 923.1 220.0 L 927.4 220.0 L 931.7 220.0 L 936.0 220.0 L 940.3 220.0 L 944.7 220.0 L 949.0 220.0 L 953.3 220.0 L 957.6 220.0 L 961.9 220.0 L 966.2 220.0 L 970.5 220.0 L 974.8 220.0 L 979.2 220.0 L 983.5 220.0 L 987.8 220.0 L 992.1 220.0 L 996.4 220.0 L 1000.7 220.0 L 1005.0 220.0 L 1009.4 220.0 L 1013.7 220.0 L 1018.0 220.0 L 1022.3 220.0 L 1026.6 220.0 L 1030.9 220.0 L 1035.2 220.0 L 1039.5 220.0 L 1043.9 220.0 L 1048.2 220.0 L 1052.5 220.0 L 1056.8 220.0 L 1061.1 220.0 L 1065.4 220.0 L 1069.7 220.0 L 1074.1 220.0 L 1078.4 220.0 L 1082.7 220.0 L 1087.0 220.0 L 1091.3 220.0 L 1095.6 220.0 L 1099.9 220.0 L 1104.3 220.0 L 1108.6 220.0 L 1112.9 220.0 L 1117.2 220.0 L 1121.5 220.0 L 1125.8 220.0 L 1130.1 220.0 L 1134.4 220.0 L 1138.8 220.0 L 1143.1 220.0 L 1147.4 220.0 L 1151.7 220.0 L 1156.0 220.0 L 1160.3 220.0 L 1164.6 220.0 L 1169.0 220.0 L 1173.3 220.0 L 1177.6 220.0 L 1181.9 220.0 L 1186.2 220.0 L 1190.5 220.0 L 1194.8 220.0 L 1199.1 220.0 L 1203.5 220.0 L 1207.8 220.0 L 1212.1 220.0 L 1216.4 220.0 L 1220.7 220.0 L 1225.0 220.0 L 1229.3 220.0 L 1233.7 220.0 L 1238.0 220.0 L 1242.3 220.0 L 1246.6 220.0 L 1250.9 220.0 L 1255.2 220.0 L 1259.5 220.0 L 1263.8 220.0 L 1268.2 220.0 L 1272.5 220.0 L 1276.8 220.0 L 1281.1 220.0 L 1285.4 220.0 L 1289.7 220.0 L 1294.0 220.0 L 1298.4 220.0 L 1302.7 220.0 L 1307.0 220.0 L 1311.3 220.0 L 1315.6 220.0 L 1319.9 220.0 L 1324.2 220.0 L 1328.6 220.0 L 1332.9 220.0 L 1337.2 220.0 L 1341.5 220.0 L 1345.8 220.0 L 1350.1 220.0 L 1354.4 220.0 L 1358.7 220.0 L 1363.1 220.0 L 1367.4 220.0 L 1371.7 220.0 L 1376.0 220.0" fill="none" stroke="#5C89FF" stroke-width="2.5"/><line x1="320.6" y1="302.6" x2="320.6" y2="245.2" stroke="#E08A55" stroke-width="2"/><circle cx="320.6" cy="302.6" r="4" fill="none" stroke="#5C89FF" stroke-width="1.5"/><circle cx="320.6" cy="245.2" r="4" fill="#E08A55"/><text x="332.6" y="277.9" font-family="IBM Plex Mono,monospace" font-size="13" font-weight="500" fill="#E08A55">7.8 dB not delivered</text></svg></div>
+<div class="legend"><span><i class="key" style="border-top-color:#5C89FF;border-top-style:dashed"></i>Requested curve</span><span><i class="key" style="border-top-color:#5C89FF"></i>Achieved curve</span><span><i class="key" style="border-top-color:#E08A55"></i>Shortfall</span></div>
+<div class="warnbar">
+  <div class="t">Cannot deliver</div>
+  <p class="prose" style="margin:0;color:#AAB6CC;font-size:14px">
+    Band 3 &mdash; a 6.25 Hz bell at 100 Hz, Q&nbsp;16 &mdash; is narrower than one FFT bin
+    at the current latency cap. At 4096 taps the bin spacing is 10.77&nbsp;Hz, so the filter
+    delivers <b style="color:#E08A55">-3.43&nbsp;dB</b> of the
+    <b style="color:#E8EDF7">-11.26&nbsp;dB</b> you asked for.</p>
+</div>
+<div class="opts">
+  <div class="opt"><div class="h">Raise the cap</div><div class="c">372 ms</div>
+    <div class="d">32768 taps delivers the curve exactly. Fine for mastering, unusable for tracking.</div></div>
+  <div class="opt pick"><div class="h">Hybrid &mdash; recommended</div><div class="c">50 ms</div>
+    <div class="d">Broad bands stay linear phase; band 3 falls back to minimum phase and is delivered in full.</div></div>
+  <div class="opt"><div class="h">Accept the shortfall</div><div class="c">50 ms</div>
+    <div class="d">Keep the cap and the curve as drawn. The plot keeps showing what is actually delivered.</div></div>
+</div>
+<div style="flex:1"></div>
+<div class="tabs">
+  <div class="tab on">Parametric</div>
+  <div class="tab">Graphic</div>
+  
+  <div class="meters">
+    <span class="lbl">In</span><div class="meter"><i style="width:62%"></i></div>
+    <span class="lbl">Out</span><div class="meter"><i style="width:48%"></i></div>
+  </div>
+</div>
+</div>
+</x-dc>
+</body>
+</html>

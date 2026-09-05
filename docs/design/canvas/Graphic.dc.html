@@ -1,0 +1,161 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --ground:#0B1220; --surface:#111A2B; --raised:#16223A;
+  --ink:#E8EDF7; --ink-2:#AAB6CC; --ink-3:#78849B;
+  --rule:#25324B; --rule-strong:#3A4A69;
+  --eq:#5C89FF; --measured:#E08A55; --target:#5FBFA4;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --sans:Jost,"Century Gothic",Futura,system-ui,sans-serif;
+  --serif:"Source Serif 4",Georgia,serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#0B1220;color:#E8EDF7;font-family:var(--sans);
+     font-size:13px;-webkit-font-smoothing:antialiased}
+a{color:var(--eq)} a:hover{color:#7BA0FF}
+.app{width:1440px;height:900px;display:flex;flex-direction:column;background:var(--ground)}
+.lbl{font-family:var(--sans);font-size:10.5px;font-weight:500;letter-spacing:.12em;
+     text-transform:uppercase;color:var(--ink-3)}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.prose{font-family:var(--serif);font-size:15px;line-height:1.5;color:var(--ink-2)}
+.bar{height:48px;flex:none;display:flex;align-items:center;
+     border-bottom:1px solid var(--rule);background:var(--surface);padding:0 16px}
+.brand{font-family:var(--sans);font-weight:600;font-size:15px;letter-spacing:.16em;
+       color:var(--ink);padding-right:16px;margin-right:16px;border-right:1px solid var(--rule)}
+.stat{display:flex;flex-direction:column;gap:2px;padding:0 14px;border-right:1px solid var(--rule)}
+.stat .k{font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-3);
+         font-family:var(--sans);font-weight:500}
+.stat .v{font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.stat .v.dim{color:var(--ink-2)}
+.spacer{flex:1}
+.btn{font-family:var(--sans);font-size:10.5px;font-weight:500;letter-spacing:.12em;
+     text-transform:uppercase;padding:7px 13px;border:1px solid var(--rule-strong);
+     border-radius:2px;background:transparent;color:var(--ink-2);margin-left:8px}
+.btn.on{background:var(--eq);border-color:var(--eq);color:#06101F}
+.btn.warn{border-color:var(--measured);color:var(--measured)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;
+      padding:4px 9px;border:1px solid var(--rule);border-radius:2px;color:var(--ink-2)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--target);flex:none}
+.plotwrap{flex:none;padding:20px 32px 8px;background:var(--ground)}
+svg{display:block}
+.tabs{height:38px;flex:none;display:flex;align-items:center;padding:0 32px;
+      border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);background:var(--surface)}
+.tab{font-family:var(--sans);font-size:11px;font-weight:500;letter-spacing:.12em;
+     text-transform:uppercase;padding:0 18px;height:100%;display:flex;align-items:center;
+     color:var(--ink-3);border-right:1px solid var(--rule)}
+.tab.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--eq)}
+.tog{display:flex;gap:6px;margin-left:22px;align-items:center}
+.tog span{font-family:var(--sans);font-size:10px;font-weight:500;letter-spacing:.1em;
+          text-transform:uppercase;padding:4px 9px;border:1px solid var(--rule);
+          border-radius:2px;color:var(--ink-3)}
+.tog span.on{color:var(--ink);border-color:var(--rule-strong);background:var(--raised)}
+.tog span.plain{border:0;padding:0;color:var(--ink-3)}
+.meters{display:flex;align-items:center;gap:10px;margin-left:auto}
+.meter{width:74px;height:7px;background:var(--raised);border:1px solid var(--rule);
+       border-radius:1px;position:relative;overflow:hidden}
+.meter i{position:absolute;left:0;top:0;bottom:0;background:var(--target);display:block}
+.meter i.hot{background:var(--measured)}
+.lower{flex:1;display:flex;min-height:0}
+.strip{width:560px;flex:none;border-right:1px solid var(--rule);padding:16px 20px;
+       display:flex;flex-direction:column;gap:14px;background:var(--surface)}
+.striphead{display:flex;align-items:baseline;gap:10px}
+.striphead b{font-family:var(--sans);font-size:13px;font-weight:600;letter-spacing:.1em;
+             text-transform:uppercase;color:var(--eq)}
+.fields{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--rule);
+        border:1px solid var(--rule);border-radius:2px}
+.fld{background:var(--surface);padding:9px 11px;display:flex;flex-direction:column;gap:4px}
+.fld .k{font-family:var(--sans);font-size:9px;font-weight:500;letter-spacing:.13em;
+        text-transform:uppercase;color:var(--ink-3)}
+.fld .v{font-family:var(--mono);font-size:15px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.fld .v small{font-size:10px;color:var(--ink-3);margin-left:3px}
+.fld.sel{background:var(--raised)}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-family:var(--sans);font-size:10px;font-weight:500;letter-spacing:.1em;
+      text-transform:uppercase;padding:5px 10px;border:1px solid var(--rule);
+      border-radius:2px;color:var(--ink-3)}
+.chip.on{color:var(--ink);border-color:var(--rule-strong);background:var(--raised)}
+.chip.solo{color:var(--measured);border-color:var(--measured)}
+.list{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--ground)}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th{font-family:var(--sans);font-size:9px;font-weight:600;letter-spacing:.11em;
+   text-transform:uppercase;color:var(--ink-3);text-align:right;padding:8px 12px;
+   border-bottom:1px solid var(--rule-strong);background:var(--surface)}
+th:nth-child(1),th:nth-child(2){text-align:left}
+td{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12px;
+   text-align:right;padding:6px 12px;border-bottom:1px solid var(--rule);color:var(--ink-2)}
+td:nth-child(1){color:var(--ink-3)}
+td:nth-child(1),td:nth-child(2){text-align:left}
+tr.on td{background:var(--raised);color:var(--ink)}
+tr.on td:nth-child(1){color:var(--eq)}
+tr.off td{color:var(--ink-3);opacity:.55}
+.legend{display:flex;gap:16px;padding:8px 32px;border-top:1px solid var(--rule);
+        background:var(--surface);align-items:center}
+.legend span{display:flex;align-items:center;gap:7px;font-family:var(--sans);
+             font-size:10px;letter-spacing:.06em;color:var(--ink-3)}
+.key{width:16px;height:0;border-top-width:2px;border-top-style:solid;flex:none}
+
+.gwrap{flex:1;min-height:0;display:flex;flex-direction:column;padding:18px 32px 14px;gap:14px}
+.gtop{display:flex;align-items:center;gap:8px}
+.bank{flex:1;display:flex;align-items:stretch;border:1px solid var(--rule);
+      border-radius:2px;background:var(--surface);padding:16px 10px 10px}
+.fader{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
+.track{flex:1;width:5px;background:var(--raised);border-radius:2px;position:relative}
+.track b{position:absolute;left:-5px;right:-5px;top:50%;height:1px;background:var(--rule-strong)}
+.track i{position:absolute;left:-5px;width:15px;height:13px;border-radius:2px;
+         background:var(--eq);display:block}
+.fv{font-size:9.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.ff{font-size:9px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.note{display:flex;border-left:2px solid var(--eq);background:#17264A;padding:12px 16px;
+      border-radius:0 2px 2px 0}
+</style>
+</helmet>
+<div class="app">
+<div class="bar">
+  <div class="brand">KONTUR</div>
+  <div class="stat"><div class="k">Device</div><div class="v">Momentum 5 Wireless</div></div>
+  <div class="stat"><div class="k">Link</div><div class="v dim">USB-C &middot; 96 kHz &middot; 24-bit</div></div>
+  <div class="stat"><div class="k">Mode</div><div class="v"><span class="pill"><i class="dot"></i>EXCLUSIVE</span></div></div>
+  <div class="stat"><div class="k">Latency</div><div class="v">0.0 ms</div></div>
+  <div class="stat"><div class="k">Preamp</div><div class="v">-3.4 dB</div></div>
+  <div class="spacer"></div>
+  
+  <div class="btn">A / B</div>
+  <div class="btn">Bypass</div>
+</div>
+<div class="tabs">
+  <div class="tab">Parametric</div>
+  <div class="tab on">Graphic</div>
+  
+  <div class="meters">
+    <span class="lbl">In</span><div class="meter"><i style="width:62%"></i></div>
+    <span class="lbl">Out</span><div class="meter"><i style="width:48%"></i></div>
+  </div>
+</div>
+<div class="gwrap">
+  <div class="gtop">
+    <span class="lbl">Resolution</span>
+    <span class="chip">10</span><span class="chip">15</span>
+    <span class="chip">20</span><span class="chip on">31 ISO</span>
+    <span style="flex:1"></span>
+    <span class="chip">Reset all</span>
+    <span class="chip">Match parametric curve</span>
+  </div>
+  <div class="bank"><div class="fader"><div class="track"><b></b><i style="bottom:56.1%"></i></div><div class="fv num">+1.8</div><div class="ff num">31.5</div></div><div class="fader"><div class="track"><b></b><i style="bottom:56.5%"></i></div><div class="fv num">+2.0</div><div class="ff num">40</div></div><div class="fader"><div class="track"><b></b><i style="bottom:56.3%"></i></div><div class="fv num">+1.9</div><div class="ff num">50</div></div><div class="fader"><div class="track"><b></b><i style="bottom:55.3%"></i></div><div class="fv num">+1.6</div><div class="ff num">63</div></div><div class="fader"><div class="track"><b></b><i style="bottom:53.2%"></i></div><div class="fv num">+0.9</div><div class="ff num">80</div></div><div class="fader"><div class="track"><b></b><i style="bottom:50.2%"></i></div><div class="fv num">+0.1</div><div class="ff num">100</div></div><div class="fader"><div class="track"><b></b><i style="bottom:46.5%"></i></div><div class="fv num">-1.1</div><div class="ff num">125</div></div><div class="fader"><div class="track"><b></b><i style="bottom:42.5%"></i></div><div class="fv num">-2.2</div><div class="ff num">160</div></div><div class="fader"><div class="track"><b></b><i style="bottom:40.1%"></i></div><div class="fv num">-3.0</div><div class="ff num">200</div></div><div class="fader"><div class="track"><b></b><i style="bottom:39.7%"></i></div><div class="fv num">-3.1</div><div class="ff num">250</div></div><div class="fader"><div class="track"><b></b><i style="bottom:41.0%"></i></div><div class="fv num">-2.7</div><div class="ff num">315</div></div><div class="fader"><div class="track"><b></b><i style="bottom:43.0%"></i></div><div class="fv num">-2.1</div><div class="ff num">400</div></div><div class="fader"><div class="track"><b></b><i style="bottom:43.6%"></i></div><div class="fv num">-1.9</div><div class="ff num">500</div></div><div class="fader"><div class="track"><b></b><i style="bottom:41.2%"></i></div><div class="fv num">-2.6</div><div class="ff num">630</div></div><div class="fader"><div class="track"><b></b><i style="bottom:37.0%"></i></div><div class="fv num">-3.9</div><div class="ff num">800</div></div><div class="fader"><div class="track"><b></b><i style="bottom:35.3%"></i></div><div class="fv num">-4.4</div><div class="ff num">1k</div></div><div class="fader"><div class="track"><b></b><i style="bottom:38.5%"></i></div><div class="fv num">-3.5</div><div class="ff num">1.25k</div></div><div class="fader"><div class="track"><b></b><i style="bottom:45.7%"></i></div><div class="fv num">-1.3</div><div class="ff num">1.6k</div></div><div class="fader"><div class="track"><b></b><i style="bottom:52.9%"></i></div><div class="fv num">+0.9</div><div class="ff num">2k</div></div><div class="fader"><div class="track"><b></b><i style="bottom:59.5%"></i></div><div class="fv num">+2.8</div><div class="ff num">2.5k</div></div><div class="fader"><div class="track"><b></b><i style="bottom:62.9%"></i></div><div class="fv num">+3.9</div><div class="ff num">3.15k</div></div><div class="fader"><div class="track"><b></b><i style="bottom:57.7%"></i></div><div class="fv num">+2.3</div><div class="ff num">4k</div></div><div class="fader"><div class="track"><b></b><i style="bottom:47.6%"></i></div><div class="fv num">-0.7</div><div class="ff num">5k</div></div><div class="fader"><div class="track"><b></b><i style="bottom:46.8%"></i></div><div class="fv num">-1.0</div><div class="ff num">6.3k</div></div><div class="fader"><div class="track"><b></b><i style="bottom:55.9%"></i></div><div class="fv num">+1.8</div><div class="ff num">8k</div></div><div class="fader"><div class="track"><b></b><i style="bottom:60.6%"></i></div><div class="fv num">+3.2</div><div class="ff num">10k</div></div><div class="fader"><div class="track"><b></b><i style="bottom:60.8%"></i></div><div class="fv num">+3.2</div><div class="ff num">12.5k</div></div><div class="fader"><div class="track"><b></b><i style="bottom:59.5%"></i></div><div class="fv num">+2.8</div><div class="ff num">16k</div></div><div class="fader"><div class="track"><b></b><i style="bottom:57.8%"></i></div><div class="fv num">+2.3</div><div class="ff num">20k</div></div></div>
+  <div class="note"><p class="prose" style="margin:0;max-width:92ch">
+      This is a separate band set, not a view of the parametric one. Matching the
+      parametric curve runs the solver and shows the fit error before anything is
+      committed, so switching tabs never quietly loses a curve you drew.</p></div>
+</div>
+</div>
+</x-dc>
+</body>
+</html>

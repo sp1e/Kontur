@@ -1,0 +1,98 @@
+{
+  "pages": [
+    {
+      "id": "page-1",
+      "name": "Screens"
+    },
+    {
+      "id": "page-2",
+      "name": "Components"
+    }
+  ],
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "page": "page-1",
+      "title": "Parametric"
+    },
+    {
+      "file": "Correction.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "page": "page-1",
+      "title": "Correction"
+    },
+    {
+      "file": "LinearPhase.dc.html",
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "page": "page-1",
+      "title": "Linear phase cannot deliver"
+    },
+    {
+      "file": "Graphic.dc.html",
+      "x": 0,
+      "y": 1060,
+      "w": 1440,
+      "h": 900,
+      "page": "page-1",
+      "title": "Graphic"
+    },
+    {
+      "file": "NoMeasurement.dc.html",
+      "x": 1520,
+      "y": 1060,
+      "w": 1440,
+      "h": 900,
+      "page": "page-1",
+      "title": "No measurement"
+    },
+    {
+      "file": "Components.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1200,
+      "page": "page-2",
+      "title": "Components"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "n-curves",
+      "x": 0,
+      "y": -170,
+      "w": 620,
+      "page": "page-1",
+      "text": "Every curve on this canvas is computed from the shipped filter maths, not drawn by hand: six real bands, their true individual contributions, and the composite that sums them."
+    },
+    {
+      "id": "n-promise",
+      "x": 3040,
+      "y": -170,
+      "w": 660,
+      "page": "page-1",
+      "text": "The screen the product exists for. Requested and achieved curves both drawn, the shortfall measured, three honest ways out. The numbers are real: a 4096-tap FIR delivers -3.43 dB of a -11.26 dB request at 100 Hz, Q 16."
+    },
+    {
+      "id": "n-empty",
+      "x": 1520,
+      "y": 2000,
+      "w": 660,
+      "page": "page-1",
+      "text": "The state you will actually see first: no verified Momentum 5 measurement exists publicly. It reads as honest and waiting, and never offers a fabricated curve as a substitute."
+    }
+  ],
+  "launch": {
+    "view": "canvas",
+    "page": "page-1"
+  }
+}

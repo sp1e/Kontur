@@ -1,0 +1,191 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --ground:#0B1220; --surface:#111A2B; --raised:#16223A;
+  --ink:#E8EDF7; --ink-2:#AAB6CC; --ink-3:#78849B;
+  --rule:#25324B; --rule-strong:#3A4A69;
+  --eq:#5C89FF; --measured:#E08A55; --target:#5FBFA4;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --sans:Jost,"Century Gothic",Futura,system-ui,sans-serif;
+  --serif:"Source Serif 4",Georgia,serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#0B1220;color:#E8EDF7;font-family:var(--sans);
+     font-size:13px;-webkit-font-smoothing:antialiased}
+a{color:var(--eq)} a:hover{color:#7BA0FF}
+.app{width:1440px;height:900px;display:flex;flex-direction:column;background:var(--ground)}
+.lbl{font-family:var(--sans);font-size:10.5px;font-weight:500;letter-spacing:.12em;
+     text-transform:uppercase;color:var(--ink-3)}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.prose{font-family:var(--serif);font-size:15px;line-height:1.5;color:var(--ink-2)}
+.bar{height:48px;flex:none;display:flex;align-items:center;
+     border-bottom:1px solid var(--rule);background:var(--surface);padding:0 16px}
+.brand{font-family:var(--sans);font-weight:600;font-size:15px;letter-spacing:.16em;
+       color:var(--ink);padding-right:16px;margin-right:16px;border-right:1px solid var(--rule)}
+.stat{display:flex;flex-direction:column;gap:2px;padding:0 14px;border-right:1px solid var(--rule)}
+.stat .k{font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-3);
+         font-family:var(--sans);font-weight:500}
+.stat .v{font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.stat .v.dim{color:var(--ink-2)}
+.spacer{flex:1}
+.btn{font-family:var(--sans);font-size:10.5px;font-weight:500;letter-spacing:.12em;
+     text-transform:uppercase;padding:7px 13px;border:1px solid var(--rule-strong);
+     border-radius:2px;background:transparent;color:var(--ink-2);margin-left:8px}
+.btn.on{background:var(--eq);border-color:var(--eq);color:#06101F}
+.btn.warn{border-color:var(--measured);color:var(--measured)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;
+      padding:4px 9px;border:1px solid var(--rule);border-radius:2px;color:var(--ink-2)}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--target);flex:none}
+.plotwrap{flex:none;padding:20px 32px 8px;background:var(--ground)}
+svg{display:block}
+.tabs{height:38px;flex:none;display:flex;align-items:center;padding:0 32px;
+      border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);background:var(--surface)}
+.tab{font-family:var(--sans);font-size:11px;font-weight:500;letter-spacing:.12em;
+     text-transform:uppercase;padding:0 18px;height:100%;display:flex;align-items:center;
+     color:var(--ink-3);border-right:1px solid var(--rule)}
+.tab.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--eq)}
+.tog{display:flex;gap:6px;margin-left:22px;align-items:center}
+.tog span{font-family:var(--sans);font-size:10px;font-weight:500;letter-spacing:.1em;
+          text-transform:uppercase;padding:4px 9px;border:1px solid var(--rule);
+          border-radius:2px;color:var(--ink-3)}
+.tog span.on{color:var(--ink);border-color:var(--rule-strong);background:var(--raised)}
+.tog span.plain{border:0;padding:0;color:var(--ink-3)}
+.meters{display:flex;align-items:center;gap:10px;margin-left:auto}
+.meter{width:74px;height:7px;background:var(--raised);border:1px solid var(--rule);
+       border-radius:1px;position:relative;overflow:hidden}
+.meter i{position:absolute;left:0;top:0;bottom:0;background:var(--target);display:block}
+.meter i.hot{background:var(--measured)}
+.lower{flex:1;display:flex;min-height:0}
+.strip{width:560px;flex:none;border-right:1px solid var(--rule);padding:16px 20px;
+       display:flex;flex-direction:column;gap:14px;background:var(--surface)}
+.striphead{display:flex;align-items:baseline;gap:10px}
+.striphead b{font-family:var(--sans);font-size:13px;font-weight:600;letter-spacing:.1em;
+             text-transform:uppercase;color:var(--eq)}
+.fields{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--rule);
+        border:1px solid var(--rule);border-radius:2px}
+.fld{background:var(--surface);padding:9px 11px;display:flex;flex-direction:column;gap:4px}
+.fld .k{font-family:var(--sans);font-size:9px;font-weight:500;letter-spacing:.13em;
+        text-transform:uppercase;color:var(--ink-3)}
+.fld .v{font-family:var(--mono);font-size:15px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.fld .v small{font-size:10px;color:var(--ink-3);margin-left:3px}
+.fld.sel{background:var(--raised)}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-family:var(--sans);font-size:10px;font-weight:500;letter-spacing:.1em;
+      text-transform:uppercase;padding:5px 10px;border:1px solid var(--rule);
+      border-radius:2px;color:var(--ink-3)}
+.chip.on{color:var(--ink);border-color:var(--rule-strong);background:var(--raised)}
+.chip.solo{color:var(--measured);border-color:var(--measured)}
+.list{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--ground)}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th{font-family:var(--sans);font-size:9px;font-weight:600;letter-spacing:.11em;
+   text-transform:uppercase;color:var(--ink-3);text-align:right;padding:8px 12px;
+   border-bottom:1px solid var(--rule-strong);background:var(--surface)}
+th:nth-child(1),th:nth-child(2){text-align:left}
+td{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12px;
+   text-align:right;padding:6px 12px;border-bottom:1px solid var(--rule);color:var(--ink-2)}
+td:nth-child(1){color:var(--ink-3)}
+td:nth-child(1),td:nth-child(2){text-align:left}
+tr.on td{background:var(--raised);color:var(--ink)}
+tr.on td:nth-child(1){color:var(--eq)}
+tr.off td{color:var(--ink-3);opacity:.55}
+.legend{display:flex;gap:16px;padding:8px 32px;border-top:1px solid var(--rule);
+        background:var(--surface);align-items:center}
+.legend span{display:flex;align-items:center;gap:7px;font-family:var(--sans);
+             font-size:10px;letter-spacing:.06em;color:var(--ink-3)}
+.key{width:16px;height:0;border-top-width:2px;border-top-style:solid;flex:none}
+
+.sheet{width:1440px;min-height:1200px;background:var(--ground);padding:34px 40px;
+       display:flex;flex-direction:column;gap:28px}
+.grp{display:flex;flex-direction:column;gap:13px}
+.grp>h2{font-family:var(--sans);font-size:11px;font-weight:600;letter-spacing:.14em;
+        text-transform:uppercase;color:var(--ink-3);margin:0;padding-bottom:8px;
+        border-bottom:1px solid var(--rule)}
+.set{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.cap{font-family:var(--mono);font-size:9.5px;color:var(--ink-3);margin-top:5px}
+.item{display:flex;flex-direction:column;align-items:flex-start}
+.sw{display:flex;border:1px solid var(--rule);border-radius:2px;overflow:hidden}
+.sw div{width:118px;height:64px;display:flex;align-items:flex-end;padding:7px 9px;
+        font-family:var(--mono);font-size:9.5px;line-height:1.35}
+.typerow{display:flex;flex-direction:column;gap:10px}
+.typerow>div{display:flex;align-items:baseline;gap:18px}
+.typerow .w{width:160px;font-family:var(--sans);font-size:9.5px;letter-spacing:.12em;
+            text-transform:uppercase;color:var(--ink-3);flex:none}
+</style>
+</helmet>
+<div class="sheet">
+  <div>
+    <div style="font-family:var(--sans);font-size:22px;font-weight:600">Kontur &mdash; components</div>
+    <p class="prose" style="margin:8px 0 0;max-width:84ch">Every control with its states.
+      Colour carries role, never identity: a band is identified by its number and position,
+      so twenty bands never need twenty hues.</p>
+  </div>
+  <div class="grp"><h2>Ground and ink</h2><div class="sw"><div style="background:#0B1220;color:#E8EDF7">ground<br>#0B1220</div><div style="background:#111A2B;color:#E8EDF7">surface<br>#111A2B</div><div style="background:#16223A;color:#E8EDF7">raised<br>#16223A</div><div style="background:#25324B;color:#E8EDF7">rule<br>#25324B</div><div style="background:#3A4A69;color:#E8EDF7">rule-strong<br>#3A4A69</div><div style="background:#78849B;color:#E8EDF7">ink-3<br>#78849B</div><div style="background:#AAB6CC;color:#06101F">ink-2<br>#AAB6CC</div><div style="background:#E8EDF7;color:#06101F">ink<br>#E8EDF7</div></div></div>
+  <div class="grp"><h2>Signal roles &mdash; three hues, no more</h2><div class="sw"><div style="background:#5C89FF;color:#E8EDF7">eq / control<br>#5C89FF</div><div style="background:#E08A55;color:#06101F">measured / problem<br>#E08A55</div><div style="background:#5FBFA4;color:#06101F">target / goal<br>#5FBFA4</div></div>
+    <p class="prose" style="margin:0;font-size:13px;color:#78849B;max-width:84ch">Residual reuses
+      the measured hue but is drawn as a filled area, not a line &mdash; it separates by form,
+      so no fourth hue is needed.</p></div>
+  <div class="grp"><h2>Type</h2><div class="typerow">
+    <div><span class="w">Plex Mono / numerics</span><span class="num" style="font-size:22px">1 000.0 Hz &minus;4.5 dB Q 2.40</span></div>
+    <div><span class="w">Plex Mono / readout</span><span class="num" style="font-size:15px">48 000 Hz &middot; 24-bit &middot; 0.0 ms</span></div>
+    <div><span class="w">Jost / label</span><span class="lbl" style="font-size:11px">Frequency &middot; Routing &middot; Bypass</span></div>
+    <div><span class="w">Source Serif / prose</span><span class="prose">The one place the app speaks in sentences.</span></div>
+  </div></div>
+  <div class="grp"><h2>Buttons, chips and status</h2><div class="set">
+    <div class="item"><span class="chip">Default</span><span class="cap">rest</span></div>
+    <div class="item"><span class="chip on">Enabled</span><span class="cap">active</span></div>
+    <div class="item"><span class="chip solo">Solo</span><span class="cap">audible change</span></div>
+    <div class="item"><span class="btn">Bypass</span><span class="cap">button rest</span></div>
+    <div class="item"><span class="btn on">Bypass</span><span class="cap">button active</span></div>
+    <div class="item"><span class="btn warn">Latency capped</span><span class="cap">warning</span></div>
+    <div class="item"><span class="pill"><i class="dot"></i>EXCLUSIVE</span><span class="cap">stream ok</span></div>
+    <div class="item"><span class="pill"><i class="dot" style="background:#E08A55"></i>SHARED</span><span class="cap">degraded</span></div>
+    <div class="item"><span class="pill"><i class="dot" style="background:#78849B"></i>STOPPED</span><span class="cap">idle</span></div>
+  </div></div>
+  <div class="grp"><h2>Band node &mdash; identity is the number, not the hue</h2>
+  <svg viewBox="0 0 720 90" width="720" height="90" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Band node states">
+    <circle cx="40" cy="38" r="5.5" fill="#0B1220" stroke="#5C89FF" stroke-width="1.5"/>
+    <text x="40" y="41.4" text-anchor="middle" font-size="8.5" font-family="IBM Plex Mono,monospace" fill="#5C89FF">1</text>
+    <text x="40" y="70" text-anchor="middle" font-size="9.5" font-family="IBM Plex Mono,monospace" fill="#78849B">rest</text>
+    <circle cx="150" cy="38" r="7" fill="#5C89FF" stroke="#5C89FF" stroke-width="2"/>
+    <text x="150" y="41.4" text-anchor="middle" font-size="8.5" font-family="IBM Plex Mono,monospace" fill="#06101F">2</text>
+    <text x="150" y="70" text-anchor="middle" font-size="9.5" font-family="IBM Plex Mono,monospace" fill="#78849B">selected</text>
+    <circle cx="260" cy="38" r="5.5" fill="#0B1220" stroke="#78849B" stroke-width="1.5" stroke-dasharray="2 2"/>
+    <text x="260" y="41.4" text-anchor="middle" font-size="8.5" font-family="IBM Plex Mono,monospace" fill="#78849B">3</text>
+    <text x="260" y="70" text-anchor="middle" font-size="9.5" font-family="IBM Plex Mono,monospace" fill="#78849B">bypassed</text>
+    <circle cx="370" cy="38" r="5.5" fill="#0B1220" stroke="#E08A55" stroke-width="2"/>
+    <text x="370" y="41.4" text-anchor="middle" font-size="8.5" font-family="IBM Plex Mono,monospace" fill="#E08A55">4</text>
+    <text x="370" y="70" text-anchor="middle" font-size="9.5" font-family="IBM Plex Mono,monospace" fill="#78849B">soloed</text>
+    <circle cx="490" cy="38" r="5.5" fill="#0B1220" stroke="#E08A55" stroke-width="1.5" stroke-dasharray="3 2"/>
+    <text x="490" y="41.4" text-anchor="middle" font-size="8.5" font-family="IBM Plex Mono,monospace" fill="#E08A55">5</text>
+    <text x="490" y="70" text-anchor="middle" font-size="9.5" font-family="IBM Plex Mono,monospace" fill="#78849B">undeliverable</text>
+    <circle cx="620" cy="38" r="5.5" fill="#0B1220" stroke="#5C89FF" stroke-width="1.5"/>
+    <circle cx="620" cy="38" r="10" fill="none" stroke="#5C89FF" stroke-width="1" opacity="0.35"/>
+    <text x="620" y="41.4" text-anchor="middle" font-size="8.5" font-family="IBM Plex Mono,monospace" fill="#5C89FF">6</text>
+    <text x="620" y="70" text-anchor="middle" font-size="9.5" font-family="IBM Plex Mono,monospace" fill="#78849B">hover</text>
+  </svg></div>
+  <div class="grp"><h2>Readout fields</h2>
+    <div class="fields" style="max-width:700px">
+      <div class="fld sel"><div class="k">Type</div><div class="v">BELL</div></div>
+      <div class="fld"><div class="k">Frequency</div><div class="v">1000.0<small>Hz</small></div></div>
+      <div class="fld"><div class="k">Gain</div><div class="v">&minus;4.5<small>dB</small></div></div>
+      <div class="fld"><div class="k">Q</div><div class="v">2.40</div></div></div>
+    <p class="prose" style="margin:0;font-size:13px;color:#78849B;max-width:84ch">Tabular figures
+      throughout: a gain readout that changes width as it counts is a defect, not a detail.</p></div>
+  <div class="grp"><h2>Meters</h2><div class="set">
+    <div class="item"><div class="meter" style="width:150px"><i style="width:44%"></i></div><span class="cap">nominal</span></div>
+    <div class="item"><div class="meter" style="width:150px"><i style="width:82%"></i></div><span class="cap">hot</span></div>
+    <div class="item"><div class="meter" style="width:150px"><i class="hot" style="width:100%"></i></div><span class="cap">clipping</span></div>
+  </div></div>
+</div>
+</x-dc>
+</body>
+</html>
