@@ -1,6 +1,6 @@
 # Kontur — dev handoff
 
-**Written:** 2026-10-01 · **Repo:** `%USERPROFILE%\Claude\Kontur` · **Branch:** `master`, no remote
+**Updated:** 2026-10-01 · **Repo:** `%USERPROFILE%\Claude\Kontur` · **Branch:** `master`, no remote
 **Read first:** `docs/superpowers/specs/2026-08-29-kontur-eq-design.md` (the spec is the authority),
 then `docs/superpowers/plans/2026-09-05-kontur-phase-1-dsp-core.md`, then `docs/design/UI-HANDOVER.md`.
 
@@ -11,57 +11,58 @@ filter delivers. Initial target headphone: Sennheiser Momentum 5 Wireless. Stack
 WPF shell hosting WebView2 + plain HTML/JS UI. A plugin (CLAP/VST3) is Phase 5, gated on a native
 toolchain this machine does not have.
 
-## Done and committed (`8cbff2a`)
+## State (2026-10-01): Phase 2 built and verified in the running app
 
 | Commit | What |
 |---|---|
-| `e23511b` `af71829` | Spec; bandpass corrected to `m1 = k` (was `m1 = 1` → peak gain = Q, 32 dB jump at Q 40) |
+| `e23511b` `af71829` | Spec; bandpass corrected to `m1 = k` |
 | `808adee` | UI design handover |
-| `3c1727f` | **Phase 1 engine** — `src/Kontur.Dsp`, 64 tests green, `tools/Kontur.Offline` WAV CLI |
-| `d2c6f18` `8cbff2a` | Design canvas (6 artboards) under `docs/design/canvas/`; seeded payload untracked |
+| `3c1727f` | Phase 1 engine, 64 tests |
+| `d2c6f18` `8cbff2a` | Design canvas under `docs/design/canvas/` |
+| `22ab9a8` | `Kontur.Audio`: WASAPI enumerate + exclusive probe, player with shared fallback |
+| `39702c0` | Graphic bank (10/15/20/31), measurement parser, AutoEq/APO preset import, residual stats |
+| `40f0920` | Lock-free `EqChain` (UI publishes immutable `ChainState`, audio thread swaps it in per block), looping |
+| `06aea73` | APO preset export with lossless round trip |
+| `e8aaeb9` | Graphic fit on a dense grid (centre-matching rippled) |
+| `c04bc18` | **WebView2 shell + three screens** |
 
-Published canvas: https://claude.ai/code/artifact/df05d044-f0b0-4146-b4f7-2a18017975ea
+Tests: `Kontur.Dsp.Tests` 88, `Kontur.Audio.Tests` 5, all green.
 
-**Verified, not assumed:** SVF vs independent RBJ oracle agrees to 1.34e-07 dB over 4 992
-configurations (tolerance 0.01 dB). A real sweep through the CLI measured within 0.12 dB of the
-advertised curve. Zero allocation on `ProcessBlock` and `MagnitudeDb` is asserted by test.
+**Verified in the running app** (driven over CDP, see below): add bands by double-click, drag a
+node, Q by scroll, undo = one step per gesture, redo, parametric-to-graphic transfer, a synthetic
+measurement restored from the session with residual stats, playback of -45 dBFS synthetic noise
+with meters and an honest shared-mode notice.
 
-## Uncommitted in the tree — Phase 2 in progress
+## How the pieces fit
 
-| Path | State |
-|---|---|
-| `src/Kontur.Audio/` | **Done, builds.** `Devices` (WASAPI enumerate + exclusive-format probe), `EqSampleProvider` (engine in the callback, NAudio 3 `Read(Span<float>)`), `KonturPlayer` (exclusive first, falls back to shared and reports which). TFM `net9.0-windows`. |
-| `tools/Kontur.Offline/` | Moved to `net9.0-windows`, refs Kontur.Audio, new `devices` command (`DeviceProbe.cs`). Works. |
-| `src/Kontur.App/` | **Untouched WPF template + WebView2 package.** Shell, bridge and UI NOT written. |
-| `Kontur.sln` | Audio + App added. |
-| `.gitignore`, `.ignore` | Changed by the **graft** tool (`/graft/` cache), not by Kontur work. Leave alone. |
+- `src/Kontur.App/Session/EqSession.cs` - UI-thread model. Every edit replaces an immutable
+  `Snapshot`; two private engines mirror it so plotted curves come from the same filter code.
+- `src/Kontur.App/Bridge/MessageBridge.cs` - validates page messages, edits the session,
+  publishes `ChainState` to the audio thread, then posts `state` to the page.
+- `src/Kontur.App/Bridge/StateWriter.cs` - the `state` / `hello` JSON. NaN goes out as null.
+- `src/Kontur.App/ui/` - plain ES modules, no build step: `app.js` (bar, tabs, keys, drop),
+  `plot.js`, `parametric.js`, `graphic.js`, `correction.js`, `bridge.js`, `fmt.js`.
+- Session file: `%APPDATA%\Kontur\session.json`. WebView2 profile: `%LOCALAPPDATA%\Kontur\WebView2`.
 
-Commit the audio layer as its own commit before starting the shell.
+## Running and driving it
 
-## Agreed scope for Phase 2 (Simon, 2026-09-06)
+```bash
+cd src/Kontur.App/bin/Debug/net9.0-windows
+WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS="--remote-debugging-port=9333" ../../../../../../tools/dotnet/dotnet.exe Kontur.dll
+```
 
-The UI is **three screens**: **Parametric**, **Correction**, **Graphic** — "Build them for real".
-Linear-phase-cannot-deliver and No-measurement are *states* inside those screens, not screens.
-Phase 2 also includes WASAPI output so the engine is audible.
+With the port open, `http://127.0.0.1:9333/json` lists the page; a small Node CDP client
+(`Runtime.evaluate`, `Input.dispatchMouseEvent`, `Page.captureScreenshot`) drives it. Pixel
+clicks through the desktop are unreliable here - display scaling moves the window.
 
 ## Next steps, in order
 
-1. Commit `src/Kontur.Audio` + Offline changes.
-2. Write the shell: `Kontur.App.csproj` (WinExe, `net9.0-windows`, `UseWPF`, copy `ui\**` to output),
-   `MainWindow` hosting WebView2 with a virtual host `https://kontur.local/` → `ui/`, and `Bridge.cs`.
-3. Bridge protocol (JSON over `PostWebMessageAsJson`):
-   - in: `ready`, `setBand {index, band:{type,freq,gain,q,slope,routing,enabled,bypassed,soloed}}`,
-     `setBandCount {n}`, `setPreamp {db}`, `autoPreamp`, `setBypass {on}`, `devices`,
-     `play {path, deviceId}`, `stop`
-   - out: `state` (composite curve + per-band curves + params + mode/latency), `devices`, `meters`, `error`
-   - **Rule: the UI never computes a curve.** It asks the engine, so the drawn curve and the audible
-     curve are the same object.
-4. Build `src/Kontur.App/ui/index.html`: lift tokens, layout and component CSS from
-   `docs/design/canvas/*.dc.html`; Parametric first (drag node → `setBand` → redraw from `state`),
-   then Graphic, then Correction.
-5. Run the app, drag a node, play a file through the Realtek output, confirm audible change.
-6. Modernise NAudio: `WasapiOut` → `WasapiPlayerBuilder`, `MMDevice.AudioClient` → `CreateAudioClient()`
-   (currently 7 obsolete warnings; the new API brings MMCSS priority and IAudioClient3 low latency).
+1. Modernise NAudio (`WasapiOut` -> `WasapiPlayerBuilder`, `AudioClient` -> `CreateAudioClient()`);
+   `CS0618` is suppressed in the app csproj until then.
+2. Parameter smoothing for live drags (spec 8.2) and its click test.
+3. Bundle the three fonts instead of loading Google Fonts (offline start falls back to system fonts).
+4. Correction auto-fit: fit N parametric bands to measured -> target.
+5. Self-contained single-file publish + installer.
 
 ## Facts about this machine that bite
 
@@ -83,11 +84,11 @@ Phase 2 also includes WASAPI output so the engine is audible.
 |---|---|
 | Headphones (MEGABOOM 3) — default, Bluetooth | 44.1 kHz / 16-bit only |
 | Speakers (Realtek) | up to 192 kHz / 24-bit |
-| **Momentum 5** | **No render endpoint** — paired for Hands-Free/AVRCP only. Connect via **USB-C** to get a 96 kHz/24-bit exclusive endpoint. |
+| **Momentum 5** | 2026-09-06: no render endpoint. **2026-10-01: present as `Headphones (SPs MOMENTUM 5)`, default device, shared mode only at 48 kHz over Bluetooth.** USB-C still the route to exclusive. |
 
 ## Open items
 
 - No verified Momentum 5 frequency-response measurement exists publicly; the correction screen
   must show the honest empty state until one is imported. Never ship a fabricated curve.
-- No git remote configured — nothing pushed. Ask Simon before creating one.
+- Remote: private `sp1e/Kontur` (Simon asked 2026-10-01). Push with `GH_TOKEN` set to the sp1e token, not the active gh account.
 - Spec §8.2 click-free/parameter-smoothing test deferred to when live dragging exists (Phase 2).
