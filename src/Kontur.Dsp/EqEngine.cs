@@ -6,17 +6,26 @@ namespace Kontur.Dsp;
 /// soloed bands are audible.</summary>
 public sealed class EqEngine
 {
+    /// <summary>The parametric limit. A graphic bank is the one caller that asks for more
+    /// (31 ISO bands), through the capacity constructor.</summary>
     public const int MaxBands = 20;
 
-    private readonly EqBand[] _bands = new EqBand[MaxBands];
-    private readonly BandParameters[] _params = new BandParameters[MaxBands];
+    private readonly EqBand[] _bands;
+    private readonly BandParameters[] _params;
     private double _sampleRate = 48000.0;
     private int _bandCount;
     private double _preampGain = 1.0;
 
-    public EqEngine()
+    public EqEngine() : this(MaxBands)
     {
-        for (int i = 0; i < MaxBands; i++)
+    }
+
+    public EqEngine(int capacity)
+    {
+        Capacity = capacity < 1 ? 1 : capacity;
+        _bands = new EqBand[Capacity];
+        _params = new BandParameters[Capacity];
+        for (int i = 0; i < Capacity; i++)
         {
             _bands[i] = new EqBand();
             _params[i] = BandParameters.Default();
@@ -24,13 +33,15 @@ public sealed class EqEngine
         }
     }
 
+    public int Capacity { get; }
+
     public double SampleRate
     {
         get => _sampleRate;
         set
         {
             _sampleRate = value;
-            for (int i = 0; i < MaxBands; i++)
+            for (int i = 0; i < Capacity; i++)
             {
                 _bands[i].SetParameters(in _params[i], _sampleRate);
             }
@@ -40,7 +51,7 @@ public sealed class EqEngine
     public int BandCount
     {
         get => _bandCount;
-        set => _bandCount = value < 0 ? 0 : (value > MaxBands ? MaxBands : value);
+        set => _bandCount = value < 0 ? 0 : (value > Capacity ? Capacity : value);
     }
 
     public double PreampDb
@@ -53,17 +64,17 @@ public sealed class EqEngine
 
     public void SetBand(int index, in BandParameters p)
     {
-        if (index < 0 || index >= MaxBands) return;
+        if (index < 0 || index >= Capacity) return;
         _params[index] = p.Clamped(_sampleRate);
         _bands[index].SetParameters(in _params[index], _sampleRate);
     }
 
     public BandParameters GetBand(int index)
-        => index < 0 || index >= MaxBands ? BandParameters.Default() : _params[index];
+        => index < 0 || index >= Capacity ? BandParameters.Default() : _params[index];
 
     public void Reset()
     {
-        for (int i = 0; i < MaxBands; i++) _bands[i].Reset();
+        for (int i = 0; i < Capacity; i++) _bands[i].Reset();
     }
 
     private bool AnySoloed()
