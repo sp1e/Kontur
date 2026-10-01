@@ -68,7 +68,9 @@ clicks through the desktop are unreliable here - display scaling moves the windo
    correlated, equal-power bumps +3 dB). Type/slope/routing/enable/solo still switch instantly.
    `SmoothingTests` (8) carry thresholds derived from tau and prove each can fail unsmoothed;
    mutation-checked (re-adding `Reset()` and an instant glide both turn tests red).
-3. Bundle the three fonts instead of loading Google Fonts (offline start falls back to system fonts).
+3. ~~Bundle the fonts~~ DONE 2026-10-02: `ui/fonts/` (Fontsource latin subsets, OFL 1.1 licences
+   alongside, 184 KB), `ui/fonts.css`. Verified in the app: all three faces load from
+   `kontur.local`, zero off-origin requests.
 4. Correction auto-fit: fit N parametric bands to measured -> target.
 5. Self-contained single-file publish + installer.
 6. Publish Kontur on sp1e.se with a matching icon (Simon, 2026-10-01). Follow the `sp1e-site` skill; needs step 5's build as the download.
