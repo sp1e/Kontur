@@ -35,7 +35,8 @@ public static class Devices
             int channels = 2;
             try
             {
-                var mix = device.AudioClient.MixFormat;
+                using var client = device.CreateAudioClient();
+                var mix = client.MixFormat;
                 rate = mix.SampleRate;
                 channels = mix.Channels;
             }
@@ -54,6 +55,17 @@ public static class Devices
     static ExclusiveFormat[] Probe(MMDevice device, int channels)
     {
         var found = new List<ExclusiveFormat>();
+        AudioClient client;
+        try
+        {
+            client = device.CreateAudioClient();
+        }
+        catch (Exception)
+        {
+            return found.ToArray();
+        }
+
+        using var owned = client;
         foreach (int rate in Rates)
         {
             foreach (int bits in Depths)
@@ -72,7 +84,7 @@ public static class Devices
 
                 try
                 {
-                    if (device.AudioClient.IsFormatSupported(AudioClientShareMode.Exclusive, wf))
+                    if (client.IsFormatSupported(AudioClientShareMode.Exclusive, wf))
                     {
                         found.Add(new ExclusiveFormat(rate, bits));
                     }

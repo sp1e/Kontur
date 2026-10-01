@@ -57,8 +57,9 @@ clicks through the desktop are unreliable here - display scaling moves the windo
 
 ## Next steps, in order
 
-1. Modernise NAudio (`WasapiOut` -> `WasapiPlayerBuilder`, `AudioClient` -> `CreateAudioClient()`);
-   `CS0618` is suppressed in the app csproj until then.
+1. ~~Modernise NAudio~~ DONE 2026-10-01: `WasapiPlayerBuilder` (MMCSS "Pro Audio", capability
+   check before `Init`), `CreateAudioClient()` disposed per use, `CS0618` suppression removed. The
+   status bar now shows the format the device receives (`player.format`) and the granted buffer.
 2. Parameter smoothing for live drags (spec 8.2) and its click test.
 3. Bundle the three fonts instead of loading Google Fonts (offline start falls back to system fonts).
 4. Correction auto-fit: fit N parametric bands to measured -> target.
@@ -85,7 +86,7 @@ clicks through the desktop are unreliable here - display scaling moves the windo
 |---|---|
 | Headphones (MEGABOOM 3) — default, Bluetooth | 44.1 kHz / 16-bit only |
 | Speakers (Realtek) | up to 192 kHz / 24-bit |
-| **Momentum 5** | 2026-09-06: no render endpoint. **2026-10-01: present as `Headphones (SPs MOMENTUM 5)`, default device, shared mode only at 48 kHz over Bluetooth.** USB-C still the route to exclusive. |
+| **Momentum 5** | 2026-09-06: no render endpoint. 2026-10-01: present as `Headphones (SPs MOMENTUM 5)`, default device. **Exclusive accepted at 48 kHz / 16-bit only over Bluetooth**, verified in playback after the WasapiPlayer move. The old player probed exclusive at 24-bit only and therefore fell back to shared. Exclusive locks other apps out of the headphones while Kontur plays. |
 
 ## Open items
 

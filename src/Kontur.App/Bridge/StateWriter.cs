@@ -146,6 +146,7 @@ public static class StateWriter
         w.WriteString("mode", p.Mode.ToString());
         w.WriteNumber("sampleRate", p.SampleRate);
         w.WriteNumber("bufferMs", p.BufferMs);
+        w.WriteString("format", p.OutputFormat);
         w.WriteString("device", p.DeviceName);
         w.WriteString("deviceId", deviceId ?? "");
         w.WriteString("file", p.FileName);

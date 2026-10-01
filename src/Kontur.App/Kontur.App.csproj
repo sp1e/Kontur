@@ -17,9 +17,6 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>Kontur</AssemblyName>
     <RootNamespace>Kontur.App</RootNamespace>
-    <!-- NAudio's WasapiOut is obsolete in 3.x; the move to WasapiPlayerBuilder is tracked
-         separately so this shell builds without it. -->
-    <NoWarn>$(NoWarn);CS0618</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

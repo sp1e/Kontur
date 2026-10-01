@@ -1,6 +1,7 @@
 using System;
 using NAudio.CoreAudioApi;
 using NAudio.Wave;
+using NAudio.Wave.SampleProviders;
 
 namespace Kontur.Audio;
 
@@ -12,7 +13,7 @@ public enum StreamMode { Stopped, Shared, Exclusive }
 /// exists to avoid.</summary>
 public sealed class KonturPlayer : IDisposable
 {
-    WasapiOut? _out;
+    WasapiPlayer? _out;
     LoopingReader? _file;
     EqSampleProvider? _eq;
     MMDevice? _device;
@@ -24,11 +25,15 @@ public sealed class KonturPlayer : IDisposable
 
     public int SampleRate { get; private set; }
 
-    /// <summary>The buffer length asked of WASAPI. Not the end-to-end latency: the device and,
+    /// <summary>The buffer length WASAPI granted. Not the end-to-end latency: the device and,
     /// over Bluetooth, the codec add their own, and neither is observable from here.</summary>
     public int BufferMs { get; private set; }
 
     public string FileName { get; private set; } = "";
+
+    /// <summary>The sample format the device receives, e.g. "24-bit PCM" - after any bit-depth
+    /// conversion the player inserted, so it can differ from the file's.</summary>
+    public string OutputFormat { get; private set; } = "";
 
     public bool Loop
     {
@@ -62,41 +67,58 @@ public sealed class KonturPlayer : IDisposable
         FileName = System.IO.Path.GetFileName(filePath);
         _eq = new EqSampleProvider(_file, Chain);
         SampleRate = _file.WaveFormat.SampleRate;
+        var source = new SampleToWaveProvider(_eq);
 
-        bool exclusiveOk;
-        try
-        {
-            var probe = new WaveFormatExtensible(SampleRate, 24, _file.WaveFormat.Channels);
-            exclusiveOk = _device.AudioClient.IsFormatSupported(AudioClientShareMode.Exclusive, probe);
-        }
-        catch (Exception)
-        {
-            exclusiveOk = false;
-        }
-
-        if (exclusiveOk)
-        {
-            try
-            {
-                _out = new WasapiOut(_device, AudioClientShareMode.Exclusive, true, requestedLatencyMs);
-                _out.Init(_eq);
-                Mode = StreamMode.Exclusive;
-            }
-            catch (Exception)
-            {
-                if (_out is not null) { _out.Dispose(); _out = null; }
-            }
-        }
-
+        // Exclusive first. The capability check runs before Init, so a device that would need
+        // the sample rate converted (exclusive never resamples) is declined rather than thrown at.
+        _out = TryOpen(source, exclusive: true, requestedLatencyMs);
+        Mode = StreamMode.Exclusive;
         if (_out is null)
         {
-            _out = new WasapiOut(_device, AudioClientShareMode.Shared, true, requestedLatencyMs);
-            _out.Init(_eq);
+            _out = TryOpen(source, exclusive: false, requestedLatencyMs)
+                   ?? throw new InvalidOperationException($"{DeviceName} refused the stream in shared mode too");
             Mode = StreamMode.Shared;
         }
 
-        BufferMs = requestedLatencyMs;
+        // What the engine granted, which can differ from what was asked for.
+        BufferMs = _out.LatencyMilliseconds;
+        OutputFormat = Describe(_out.OutputWaveFormat);
         _out.Play();
+    }
+
+    WasapiPlayer? TryOpen(IWaveProvider source, bool exclusive, int latencyMs)
+    {
+        var builder = new WasapiPlayerBuilder()
+            .WithDevice(_device!)
+            .WithLatency(latencyMs)
+            .WithMmcssThreadPriority("Pro Audio");
+        builder = exclusive ? builder.WithExclusiveMode() : builder.WithSharedMode();
+
+        WasapiPlayer? player = null;
+        try
+        {
+            player = builder.Build();
+            if (!player.GetPlaybackCapability(source.WaveFormat).Supported)
+            {
+                player.Dispose();
+                return null;
+            }
+            player.Init(source);
+            return player;
+        }
+        catch (Exception) when (exclusive)
+        {
+            // Another application holds the device, or the driver rejected the format late.
+            player?.Dispose();
+            return null;
+        }
+    }
+
+    static string Describe(WaveFormat wf)
+    {
+        bool isFloat = wf.Encoding == WaveFormatEncoding.IeeeFloat
+            || (wf is WaveFormatExtensible ext && ext.SubFormat == AudioMediaSubtypes.MEDIASUBTYPE_IEEE_FLOAT);
+        return $"{wf.BitsPerSample}-bit {(isFloat ? "float" : "PCM")}";
     }
 
     static MMDevice? DefaultDevice()
@@ -114,6 +136,7 @@ public sealed class KonturPlayer : IDisposable
         _eq = null;
         if (_device is not null) { _device.Dispose(); _device = null; }
         Mode = StreamMode.Stopped;
+        OutputFormat = "";
     }
 
     public void Dispose() => Stop();

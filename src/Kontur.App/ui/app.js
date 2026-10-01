@@ -84,7 +84,7 @@ function renderLegend(name) {
 function renderBar(s) {
   const p = s.player;
   const playing = p.playing;
-  $('link').textContent = playing ? `${(p.sampleRate / 1000).toFixed(1)} kHz · ${p.file}` : 'not playing';
+  $('link').textContent = playing ? `${(p.sampleRate / 1000).toFixed(1)} kHz · ${p.format} · ${p.file}` : 'not playing';
   $('mode').textContent = p.mode.toUpperCase();
   $('modeDot').className = 'dot ' + (p.mode === 'Exclusive' ? 'ok' : p.mode === 'Shared' ? 'warn' : '');
   $('buffer').textContent = playing ? `${p.bufferMs} ms` : '—';
