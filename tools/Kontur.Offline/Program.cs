@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Globalization;
 using Kontur.Dsp;
 
@@ -8,6 +8,11 @@ public static class Program
 {
     public static int Main(string[] args)
     {
+        if (args.Length == 1 && string.Equals(args[0], "devices", StringComparison.OrdinalIgnoreCase))
+        {
+            return DeviceProbe.Run();
+        }
+
         if (args.Length < 2)
         {
             Console.Error.WriteLine("usage: Kontur.Offline <in.wav> <out.wav> [type:freq:gain:q ...]");
@@ -54,3 +59,4 @@ public static class Program
         return 0;
     }
 }
+
