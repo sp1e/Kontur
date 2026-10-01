@@ -1,5 +1,4 @@
 using System;
-using Kontur.Dsp;
 using NAudio.Wave;
 
 namespace Kontur.Audio;
@@ -15,14 +14,14 @@ public sealed class EqSampleProvider : ISampleProvider
     float _peakIn;
     float _peakOut;
 
-    public EqSampleProvider(ISampleProvider source, EqEngine engine)
+    public EqSampleProvider(ISampleProvider source, EqChain chain)
     {
         _source = source;
-        Engine = engine;
-        Engine.SampleRate = source.WaveFormat.SampleRate;
+        Chain = chain;
+        Chain.SampleRate = source.WaveFormat.SampleRate;
     }
 
-    public EqEngine Engine { get; }
+    public EqChain Chain { get; }
 
     public WaveFormat WaveFormat => _source.WaveFormat;
 
@@ -60,7 +59,7 @@ public sealed class EqSampleProvider : ISampleProvider
             _right[i] = r;
         }
 
-        Engine.ProcessBlock(_left.AsSpan(0, frames), _right.AsSpan(0, frames));
+        Chain.Process(_left.AsSpan(0, frames), _right.AsSpan(0, frames));
 
         for (int i = 0; i < frames; i++)
         {

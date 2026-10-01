@@ -1,5 +1,4 @@
 using System;
-using Kontur.Dsp;
 using NAudio.CoreAudioApi;
 using NAudio.Wave;
 
@@ -14,17 +13,36 @@ public enum StreamMode { Stopped, Shared, Exclusive }
 public sealed class KonturPlayer : IDisposable
 {
     WasapiOut? _out;
-    AudioFileReader? _file;
+    LoopingReader? _file;
     EqSampleProvider? _eq;
     MMDevice? _device;
+    bool _loop = true;
 
-    public EqEngine Engine { get; } = new EqEngine();
+    public EqChain Chain { get; } = new EqChain();
 
     public StreamMode Mode { get; private set; } = StreamMode.Stopped;
 
     public int SampleRate { get; private set; }
 
-    public int LatencyMs { get; private set; }
+    /// <summary>The buffer length asked of WASAPI. Not the end-to-end latency: the device and,
+    /// over Bluetooth, the codec add their own, and neither is observable from here.</summary>
+    public int BufferMs { get; private set; }
+
+    public string FileName { get; private set; } = "";
+
+    public bool Loop
+    {
+        get => _loop;
+        set
+        {
+            _loop = value;
+            if (_file is not null) _file.Loop = value;
+        }
+    }
+
+    public double PositionSeconds => _file?.PositionSeconds ?? 0.0;
+
+    public double DurationSeconds => _file?.DurationSeconds ?? 0.0;
 
     public string DeviceName { get; private set; } = "";
 
@@ -40,8 +58,9 @@ public sealed class KonturPlayer : IDisposable
         if (_device is null) throw new InvalidOperationException("no active render endpoint");
         DeviceName = _device.FriendlyName;
 
-        _file = new AudioFileReader(filePath);
-        _eq = new EqSampleProvider(_file, Engine);
+        _file = new LoopingReader(filePath) { Loop = Loop };
+        FileName = System.IO.Path.GetFileName(filePath);
+        _eq = new EqSampleProvider(_file, Chain);
         SampleRate = _file.WaveFormat.SampleRate;
 
         bool exclusiveOk;
@@ -76,7 +95,7 @@ public sealed class KonturPlayer : IDisposable
             Mode = StreamMode.Shared;
         }
 
-        LatencyMs = requestedLatencyMs;
+        BufferMs = requestedLatencyMs;
         _out.Play();
     }
 
