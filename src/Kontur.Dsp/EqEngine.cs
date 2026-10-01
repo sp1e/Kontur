@@ -305,12 +305,26 @@ public sealed class EqEngine
     {
         double saved = PreampDb;
         PreampDb = 0.0;
+        const int n = 512;
         double peak = double.NegativeInfinity;
-        for (int i = 0; i < 512; i++)
+        int at = 0;
+        for (int i = 0; i < n; i++)
         {
-            double db = MagnitudeDb(20.0 * Math.Pow(1000.0, i / 511.0));
-            if (db > peak) peak = db;
+            double db = MagnitudeDb(20.0 * Math.Pow(1000.0, i / (n - 1.0)));
+            if (db > peak) { peak = db; at = i; }
         }
+
+        // The true maximum of a narrow bell can sit between grid points; golden-section search
+        // in log frequency around the best one finds it.
+        double lo = Math.Log(20.0) + Math.Log(1000.0) * Math.Max(0, at - 1) / (n - 1.0);
+        double hi = Math.Log(20.0) + Math.Log(1000.0) * Math.Min(n - 1, at + 1) / (n - 1.0);
+        const double phi = 0.6180339887498949;
+        for (int k = 0; k < 40; k++)
+        {
+            double a = hi - phi * (hi - lo), b = lo + phi * (hi - lo);
+            if (MagnitudeDb(Math.Exp(a)) > MagnitudeDb(Math.Exp(b))) hi = b; else lo = a;
+        }
+        peak = Math.Max(peak, MagnitudeDb(Math.Exp(0.5 * (lo + hi))));
         PreampDb = saved;
         if (double.IsNegativeInfinity(peak) || peak <= 0.0) return 0.0;
         return -peak;
