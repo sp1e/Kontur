@@ -62,9 +62,35 @@ public class GraphicTests
         var bank = new EqEngine(resolution) { SampleRate = 48000.0, BandCount = resolution };
         for (int i = 0; i < resolution; i++) bank.SetBand(i, GraphicBands.Band(resolution, i, gains[i]));
 
-        foreach (double f in GraphicBands.Frequencies(resolution))
+        // Between the centres too, not just at them: that is where centre-matching ripples.
+        double worst = 0.0;
+        for (int i = 0; i < 400; i++)
         {
-            Assert.InRange(bank.MagnitudeDb(f) - target(f), -0.6, 0.6);
+            double f = 40.0 * Math.Pow(12000.0 / 40.0, i / 399.0);
+            worst = Math.Max(worst, Math.Abs(bank.MagnitudeDb(f) - target(f)));
         }
+        Assert.InRange(worst, 0.0, resolution == 31 ? 0.5 : 1.0);
+    }
+
+    [Fact]
+    public void Match_TwoParametricBells_StaysSmooth()
+    {
+        var p = new EqEngine { SampleRate = 48000.0, BandCount = 2 };
+        p.SetBand(0, BandParameters.Default(113.0) with { GainDb = 6.0, Q = 1.0 });
+        p.SetBand(1, BandParameters.Default(900.0) with { GainDb = -8.0, Q = 1.0 });
+
+        var gains = GraphicFit.Match(p.MagnitudeDb, 31, 48000.0);
+        var bank = new EqEngine(31) { SampleRate = 48000.0, BandCount = 31 };
+        for (int i = 0; i < 31; i++) bank.SetBand(i, GraphicBands.Band(31, i, gains[i]));
+
+        double worst = 0.0;
+        for (int i = 0; i < 400; i++)
+        {
+            double f = 30.0 * Math.Pow(15000.0 / 30.0, i / 399.0);
+            worst = Math.Max(worst, Math.Abs(bank.MagnitudeDb(f) - p.MagnitudeDb(f)));
+        }
+        // Measured 1.07 dB, identical at 200 and 3000 iterations: that is the bank's own limit
+        // for an 8 dB dip at Q 1, not an unconverged fit.
+        Assert.InRange(worst, 0.0, 1.2);
     }
 }
