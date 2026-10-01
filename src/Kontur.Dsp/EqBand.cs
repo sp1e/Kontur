@@ -20,11 +20,26 @@ public sealed class EqBand
 
     public BandParameters Parameters => _p;
 
+    /// <summary>Recomputes coefficients and keeps the integrator state - that continuity is why
+    /// the SVF was chosen over a biquad. State is cleared only where it has no meaning: on a
+    /// sample-rate change, and in sections that were idle before this call.</summary>
     public void SetParameters(in BandParameters p, double sampleRate)
     {
+        bool rateChanged = sampleRate != _sampleRate;
+        int previous = _count;
         _p = p.Clamped(sampleRate);
         _sampleRate = sampleRate;
         Rebuild();
+        if (rateChanged)
+        {
+            Reset();
+            return;
+        }
+        for (int i = previous; i < _count; i++)
+        {
+            _left[i].Reset();
+            _right[i].Reset();
+        }
     }
 
     private void Rebuild()
@@ -62,7 +77,6 @@ public sealed class EqBand
                 _coeffs[_count++] = SvfCoefficients.For(_p.Type, _p.FrequencyHz, _p.GainDb, _p.Q, _sampleRate);
                 break;
         }
-        Reset();
     }
 
     public void Reset()

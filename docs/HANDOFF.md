@@ -60,7 +60,14 @@ clicks through the desktop are unreliable here - display scaling moves the windo
 1. ~~Modernise NAudio~~ DONE 2026-10-01: `WasapiPlayerBuilder` (MMCSS "Pro Audio", capability
    check before `Init`), `CreateAudioClient()` disposed per use, `CS0618` suppression removed. The
    status bar now shows the format the device receives (`player.format`) and the granted buffer.
-2. Parameter smoothing for live drags (spec 8.2) and its click test.
+2. ~~Parameter smoothing~~ DONE 2026-10-01. Root cause of drag clicks was `EqBand.Rebuild()` calling
+   `Reset()` on every coefficient update; state is now kept (reset only on rate change / newly used
+   sections). `EqEngine.Smoothing` (on in `EqChain`, off for curve engines): 20 ms one-pole on log f,
+   log Q and dB, recomputed per 64 samples; preamp per sample; bypass 5 ms raised-cosine
+   **equal-gain** crossfade (deliberate deviation from the spec's equal-power: wet/dry are
+   correlated, equal-power bumps +3 dB). Type/slope/routing/enable/solo still switch instantly.
+   `SmoothingTests` (8) carry thresholds derived from tau and prove each can fail unsmoothed;
+   mutation-checked (re-adding `Reset()` and an instant glide both turn tests red).
 3. Bundle the three fonts instead of loading Google Fonts (offline start falls back to system fonts).
 4. Correction auto-fit: fit N parametric bands to measured -> target.
 5. Self-contained single-file publish + installer.
@@ -93,4 +100,4 @@ clicks through the desktop are unreliable here - display scaling moves the windo
 - No verified Momentum 5 frequency-response measurement exists publicly; the correction screen
   must show the honest empty state until one is imported. Never ship a fabricated curve.
 - Remote: private `sp1e/Kontur` (Simon asked 2026-10-01). Push with `GH_TOKEN` set to the sp1e token, not the active gh account.
-- Spec §8.2 click-free/parameter-smoothing test deferred to when live dragging exists (Phase 2).
+- Solo and band enable/type changes are not crossfaded yet (spec 4.6 asks for solo at 5 ms).

@@ -38,9 +38,9 @@ public sealed class EqChain
 
     ChainState? _pending;
 
-    public EqEngine Parametric { get; } = new EqEngine();
+    public EqEngine Parametric { get; } = new EqEngine { Smoothing = true };
 
-    public EqEngine Graphic { get; } = new EqEngine(GraphicCapacity);
+    public EqEngine Graphic { get; } = new EqEngine(GraphicCapacity) { Smoothing = true };
 
     public double SampleRate
     {
