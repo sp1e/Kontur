@@ -63,6 +63,7 @@ clicks through the desktop are unreliable here - display scaling moves the windo
 3. Bundle the three fonts instead of loading Google Fonts (offline start falls back to system fonts).
 4. Correction auto-fit: fit N parametric bands to measured -> target.
 5. Self-contained single-file publish + installer.
+6. Publish Kontur on sp1e.se with a matching icon (Simon, 2026-10-01). Follow the `sp1e-site` skill; needs step 5's build as the download.
 
 ## Facts about this machine that bite
 
