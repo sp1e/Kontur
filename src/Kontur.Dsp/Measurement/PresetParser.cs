@@ -18,6 +18,7 @@ public static class PresetParser
         double preamp = 0.0;
         var bands = new List<BandParameters>();
         int skipped = 0;
+        var routing = ChannelRouting.Stereo;
 
         foreach (var raw in text.Replace("\r\n", "\n").Split('\n'))
         {
@@ -26,6 +27,12 @@ public static class PresetParser
             {
                 var t = Tokens(line.Substring(7));
                 if (t.Length > 0 && Num(t[0], out double p)) preamp = p;
+                continue;
+            }
+            if (line.StartsWith("Channel:", StringComparison.OrdinalIgnoreCase))
+            {
+                string c = line.Substring(8).Trim().ToUpperInvariant();
+                routing = c == "L" ? ChannelRouting.Left : c == "R" ? ChannelRouting.Right : ChannelRouting.Stereo;
                 continue;
             }
             if (!line.StartsWith("Filter", StringComparison.OrdinalIgnoreCase)) continue;
@@ -52,11 +59,6 @@ public static class PresetParser
             double gain = Field(tok, "Gain", 0.0);
             double q = Field(tok, "Q", kind == FilterType.Bell || kind == FilterType.Notch ? 1.0 : 0.707);
 
-            if (bands.Count >= EqEngine.MaxBands)
-            {
-                skipped++;
-                continue;
-            }
             bands.Add(BandParameters.Default(fc) with
             {
                 Type = kind.Value,
@@ -64,10 +66,61 @@ public static class PresetParser
                 Q = q,
                 SlopeDbPerOct = slope,
                 Enabled = on,
+                Routing = routing,
             });
         }
 
-        return new ParsedPreset(preamp, bands, skipped);
+        var merged = MergeCascades(bands);
+        if (merged.Count > EqEngine.MaxBands)
+        {
+            skipped += merged.Count - EqEngine.MaxBands;
+            merged.RemoveRange(EqEngine.MaxBands, merged.Count - EqEngine.MaxBands);
+        }
+        return new ParsedPreset(preamp, merged, skipped);
+    }
+
+    /// <summary>Consecutive HPQ/LPQ lines at one frequency whose Q values are exactly a
+    /// Butterworth cascade are one steep cut - which is how PresetWriter exports them.</summary>
+    static List<BandParameters> MergeCascades(List<BandParameters> bands)
+    {
+        var result = new List<BandParameters>(bands.Count);
+        int i = 0;
+        while (i < bands.Count)
+        {
+            var b = bands[i];
+            int j = i + 1;
+            bool cut = b.Type == FilterType.LowCut || b.Type == FilterType.HighCut;
+            while (cut && j < bands.Count && bands[j].Type == b.Type
+                   && bands[j].FrequencyHz == b.FrequencyHz && bands[j].Enabled == b.Enabled
+                   && bands[j].Routing == b.Routing)
+            {
+                j++;
+            }
+
+            int k = j - i;
+            if (k > 1 && IsButterworth(bands, i, k))
+            {
+                result.Add(b with { SlopeDbPerOct = 12 * k, Q = 0.707 });
+                i = j;
+                continue;
+            }
+            result.Add(b);
+            i++;
+        }
+        return result;
+    }
+
+    static bool IsButterworth(List<BandParameters> bands, int start, int count)
+    {
+        int slope = 12 * count;
+        if (!Butterworth.IsValidSlope(slope) || Butterworth.BiquadSectionCount(slope) != count) return false;
+        Span<double> qs = stackalloc double[Butterworth.MaxSections];
+        Butterworth.FillQ(qs, slope);
+        for (int i = 0; i < count; i++)
+        {
+            if (Math.Abs(bands[start + i].Q - qs[i]) > 0.01) return false;
+        }
+        return true;
     }
 
     static FilterType? Kind(string code, out int slope)
