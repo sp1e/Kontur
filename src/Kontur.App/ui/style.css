@@ -1,0 +1,124 @@
+:root {
+  --ground: #0B1220; --surface: #111A2B; --raised: #16223A;
+  --ink: #E8EDF7; --ink-2: #AAB6CC; --ink-3: #78849B;
+  --rule: #25324B; --rule-strong: #3A4A69;
+  --eq: #5C89FF; --eq-hover: #7BA0FF; --measured: #E08A55; --target: #5FBFA4;
+  --on-eq: #06101F;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --sans: Jost, "Century Gothic", Futura, "Segoe UI", system-ui, sans-serif;
+  --serif: "Source Serif 4", Georgia, serif;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--ground); color: var(--ink); font-family: var(--sans);
+  font-size: 13px; -webkit-font-smoothing: antialiased; overflow: hidden; user-select: none;
+}
+button, select, input { font: inherit; color: inherit; }
+:focus-visible { outline: 1px solid var(--eq); outline-offset: 1px; }
+
+.app { height: 100%; display: flex; flex-direction: column; }
+.lbl { font-size: 10.5px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.prose { font-family: var(--serif); font-size: 15px; line-height: 1.5; color: var(--ink-2); margin: 0; }
+.hidden { display: none !important; }
+
+/* ---- top bar ---- */
+.bar {
+  height: 48px; flex: none; display: flex; align-items: center; padding: 0 16px;
+  border-bottom: 1px solid var(--rule); background: var(--surface);
+}
+.brand {
+  font-weight: 600; font-size: 15px; letter-spacing: .16em; color: var(--ink);
+  padding-right: 16px; margin-right: 4px; border-right: 1px solid var(--rule);
+}
+.stat { display: flex; flex-direction: column; gap: 2px; padding: 0 14px; border-right: 1px solid var(--rule); min-width: 0; }
+.stat .k { font-size: 9px; letter-spacing: .13em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; }
+.stat .v { font-family: var(--mono); font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+.stat .v.dim { color: var(--ink-2); }
+.stat select {
+  background: transparent; border: 0; padding: 0; font-family: var(--mono); font-size: 12.5px;
+  color: var(--ink); max-width: 230px; cursor: pointer;
+}
+.stat select option { background: var(--surface); }
+.spacer { flex: 1; }
+.btn {
+  font-size: 10.5px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase;
+  padding: 7px 12px; border: 1px solid var(--rule-strong); border-radius: 2px;
+  background: transparent; color: var(--ink-2); margin-left: 8px; cursor: pointer; white-space: nowrap;
+}
+.btn:hover { color: var(--ink); border-color: var(--ink-3); }
+.btn.on { background: var(--eq); border-color: var(--eq); color: var(--on-eq); }
+.btn.warn { border-color: var(--measured); color: var(--measured); }
+.btn:disabled { opacity: .35; cursor: default; }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 11px;
+  padding: 2px 8px; border: 1px solid var(--rule); border-radius: 2px; color: var(--ink-2);
+}
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); flex: none; }
+.dot.ok { background: var(--target); }
+.dot.warn { background: var(--measured); }
+.preamp { cursor: ns-resize; }
+
+/* ---- tabs + meters ---- */
+.tabs {
+  height: 38px; flex: none; display: flex; align-items: center; padding: 0 32px; gap: 4px;
+  border-bottom: 1px solid var(--rule); background: var(--surface);
+}
+.tab {
+  height: 38px; display: flex; align-items: center; padding: 0 14px; cursor: pointer;
+  font-size: 10.5px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ink-3); border-bottom: 2px solid transparent; background: none; border-top: 0; border-left: 0; border-right: 0;
+}
+.tab:hover { color: var(--ink-2); }
+.tab.on { color: var(--ink); border-bottom-color: var(--eq); }
+.tog { display: flex; gap: 4px; margin-left: 20px; align-items: center; }
+.meters { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.meter { width: 74px; height: 7px; background: var(--raised); border: 1px solid var(--rule); border-radius: 1px; position: relative; overflow: hidden; }
+.meter i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--target); display: block; width: 0; }
+.meter i.hot { background: var(--measured); }
+.meterv { width: 44px; font-size: 10.5px; color: var(--ink-3); text-align: right; }
+
+/* ---- plot ---- */
+.main { flex: 1; display: flex; min-height: 0; }
+.col { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.plotwrap { flex: 1 1 52%; min-height: 220px; padding: 16px 32px 6px; position: relative; }
+.plotwrap svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.plotwrap.compact { flex-basis: 34%; }
+.plot-bg { fill: transparent; }
+.node { cursor: grab; }
+.node:active { cursor: grabbing; }
+.legend {
+  display: flex; gap: 16px; padding: 7px 32px; border-top: 1px solid var(--rule);
+  background: var(--surface); align-items: center; flex: none;
+}
+.legend span { display: flex; align-items: center; gap: 7px; font-size: 10px; letter-spacing: .06em; color: var(--ink-3); }
+.legend .right { margin-left: auto; }
+.key { width: 16px; height: 0; border-top: 2px solid; flex: none; }
+.key.dash { border-top-style: dashed; }
+
+.chip {
+  font-size: 10px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; padding: 5px 10px;
+  border: 1px solid var(--rule); border-radius: 2px; color: var(--ink-3); background: transparent; cursor: pointer;
+}
+.chip:hover { color: var(--ink-2); }
+.chip.on { color: var(--ink); border-color: var(--rule-strong); background: var(--raised); }
+.chip.solo { color: var(--measured); border-color: var(--measured); }
+.chip:disabled { opacity: .35; cursor: default; }
+.row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+/* ---- toast ---- */
+.toast {
+  position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); max-width: 720px;
+  background: var(--raised); border: 1px solid var(--rule-strong); border-radius: 2px;
+  padding: 10px 16px; font-size: 12.5px; color: var(--ink-2); z-index: 10; pointer-events: none;
+  opacity: 0; transition: opacity .2s;
+}
+.toast.show { opacity: 1; }
+.toast.err { border-color: var(--measured); color: var(--ink); }
+
+.dropping::after {
+  content: "Drop a measurement, a preset or an audio file"; position: fixed; inset: 0; display: flex;
+  align-items: center; justify-content: center; background: rgba(11, 18, 32, .82);
+  border: 2px dashed var(--eq); color: var(--ink); font-size: 14px; letter-spacing: .08em; z-index: 20;
+}

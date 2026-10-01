@@ -1,0 +1,94 @@
+/* ---- parametric ---- */
+.lower { flex: 1 1 40%; display: flex; min-height: 0; border-top: 1px solid var(--rule); }
+.strip {
+  width: 520px; flex: none; border-right: 1px solid var(--rule); padding: 16px 20px;
+  display: flex; flex-direction: column; gap: 14px; background: var(--surface); overflow: auto;
+}
+.striphead { display: flex; align-items: baseline; gap: 10px; }
+.striphead b { font-size: 13px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--eq); }
+.fields {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--rule);
+  border: 1px solid var(--rule); border-radius: 2px;
+}
+.fields.three { grid-template-columns: repeat(3, 1fr); }
+.fld { background: var(--surface); padding: 9px 11px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.fld .k { font-size: 9px; font-weight: 500; letter-spacing: .13em; text-transform: uppercase; color: var(--ink-3); }
+.fld input, .fld select {
+  background: transparent; border: 0; padding: 0; width: 100%; font-family: var(--mono);
+  font-size: 15px; font-variant-numeric: tabular-nums; color: var(--ink);
+}
+.fld select { font-size: 13px; text-transform: uppercase; cursor: pointer; }
+.fld select option { background: var(--surface); }
+.fld input:disabled, .fld select:disabled { color: var(--ink-3); }
+.fld .u { font-size: 10px; color: var(--ink-3); }
+.fld .val { display: flex; align-items: baseline; gap: 4px; }
+.fld:focus-within { background: var(--raised); }
+.list { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--ground); overflow: auto; }
+.listbar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--rule); }
+table { border-collapse: collapse; width: 100%; font-size: 12px; }
+th {
+  font-size: 9px; font-weight: 600; letter-spacing: .11em; text-transform: uppercase; color: var(--ink-3);
+  text-align: right; padding: 8px 12px; border-bottom: 1px solid var(--rule-strong); background: var(--surface);
+  position: sticky; top: 0;
+}
+th:nth-child(1), th:nth-child(2) { text-align: left; }
+td {
+  font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 12px; text-align: right;
+  padding: 6px 12px; border-bottom: 1px solid var(--rule); color: var(--ink-2); cursor: pointer;
+}
+td:nth-child(1) { color: var(--ink-3); }
+td:nth-child(1), td:nth-child(2) { text-align: left; }
+tr:hover td { background: var(--surface); }
+tr.on td { background: var(--raised); color: var(--ink); }
+tr.on td:nth-child(1) { color: var(--eq); }
+tr.off td { color: var(--ink-3); opacity: .55; }
+.emptylist { padding: 28px 20px; display: flex; flex-direction: column; gap: 10px; }
+
+/* ---- graphic ---- */
+.gwrap { flex: 1 1 48%; min-height: 0; display: flex; flex-direction: column; padding: 14px 32px 14px; gap: 12px; border-top: 1px solid var(--rule); }
+.gtop { display: flex; align-items: center; gap: 8px; }
+.bank {
+  flex: 1; display: flex; align-items: stretch; border: 1px solid var(--rule); border-radius: 2px;
+  background: var(--surface); padding: 14px 10px 10px; min-height: 160px;
+}
+.fader { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; cursor: ns-resize; touch-action: none; }
+.track { flex: 1; width: 5px; background: var(--raised); border-radius: 2px; position: relative; }
+.track b { position: absolute; left: -5px; right: -5px; top: 50%; height: 1px; background: var(--rule-strong); }
+.track i { position: absolute; left: -5px; width: 15px; height: 13px; margin-bottom: -6.5px; border-radius: 2px; background: var(--eq); display: block; }
+.fader:hover .track i { background: var(--eq-hover); }
+.fader.zero .track i { background: var(--rule-strong); }
+.fv { font-size: 9.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; font-family: var(--mono); }
+.ff { font-size: 9px; color: var(--ink-3); font-variant-numeric: tabular-nums; font-family: var(--mono); white-space: nowrap; }
+
+/* ---- correction ---- */
+.corr {
+  width: 400px; flex: none; border-left: 1px solid var(--rule); background: var(--surface);
+  padding: 16px 18px; display: flex; flex-direction: column; gap: 15px; overflow: auto;
+}
+.sec { display: flex; flex-direction: column; gap: 8px; }
+.sec > .lbl { padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
+.prov {
+  background: var(--raised); border: 1px solid var(--rule); border-radius: 2px; padding: 11px 13px;
+  display: flex; flex-direction: column; gap: 5px;
+}
+.prov div { display: flex; justify-content: space-between; gap: 12px; font-size: 11px; }
+.prov .pk { letter-spacing: .06em; color: var(--ink-3); }
+.prov .pv { font-family: var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.res { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 2px; }
+.res > div { background: var(--surface); padding: 10px 12px; }
+.res .k { font-size: 9px; letter-spacing: .13em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 4px; }
+.res .v { font-family: var(--mono); font-size: 18px; font-variant-numeric: tabular-nums; color: var(--measured); }
+.res .u { font-size: 11px; color: var(--ink-3); }
+.drop {
+  border: 1px dashed var(--rule-strong); border-radius: 2px; padding: 26px 20px; display: flex;
+  flex-direction: column; gap: 10px; align-items: center; cursor: pointer; background: transparent;
+}
+.drop:hover { border-color: var(--eq); }
+.fmt { display: flex; flex-direction: column; gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 2px; }
+.fmt div { background: var(--surface); padding: 9px 12px; display: flex; justify-content: space-between; gap: 10px; }
+.fmt .a { font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); }
+.fmt .b { font-size: 10px; letter-spacing: .06em; color: var(--ink-3); }
+.tiltin {
+  width: 64px; background: var(--raised); border: 1px solid var(--rule); border-radius: 2px; padding: 4px 6px;
+  font-family: var(--mono); font-size: 11px; color: var(--ink);
+}

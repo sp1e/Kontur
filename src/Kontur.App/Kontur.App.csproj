@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Kontur.Dsp\Kontur.Dsp.csproj" />
+    <ProjectReference Include="..\Kontur.Audio\Kontur.Audio.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4191.47" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>Kontur</AssemblyName>
+    <RootNamespace>Kontur.App</RootNamespace>
+    <!-- NAudio's WasapiOut is obsolete in 3.x; the move to WasapiPlayerBuilder is tracked
+         separately so this shell builds without it. -->
+    <NoWarn>$(NoWarn);CS0618</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The web UI ships as loose files next to the exe and is served through a WebView2
+         virtual host, so the page has a real origin and no file:// quirks. -->
+    <None Include="ui\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
