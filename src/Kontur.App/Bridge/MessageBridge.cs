@@ -98,6 +98,7 @@ public sealed class MessageBridge
 
             case "importMeasurement": Pick(_dialogs.OpenMeasurement(), ImportMeasurement); break;
             case "clearMeasurement": _session.Measurement = null; break;
+            case "autoFit": AutoFitBands(Int(m, "n", 8)); return;
             case "setTarget": SetTarget(m); break;
             case "importTarget": Pick(_dialogs.OpenMeasurement(), ImportTarget); break;
             case "importPreset": Pick(_dialogs.OpenPreset(), ImportPreset); break;
@@ -224,6 +225,59 @@ public sealed class MessageBridge
     }
 
     // ---- correction ----
+
+    bool _fitting;
+
+    /// <summary>Fits the parametric bands to the measurement against the target. Runs off the UI
+    /// thread - twenty bands take over a second - on inputs captured here, so the solver never
+    /// reads live session state. Replaces the parametric bands in one undo step; an active
+    /// graphic bank stays and the fit works around it.</summary>
+    void AutoFitBands(int n)
+    {
+        if (_fitting) return;
+        var measured = _session.Measurement?.Curve;
+        if (measured is null)
+        {
+            Error("Import a measurement before fitting bands.");
+            return;
+        }
+
+        var target = _session.Target;
+        double[] grid = AutoFit.Grid();
+        var graphic = new ResponseCurve(grid, grid.Select(_session.GraphicDb).ToArray());
+        var options = new FitOptions { Bands = Math.Clamp(n, 1, EqEngine.MaxBands) };
+        double fs = _session.SampleRate;
+
+        _fitting = true;
+        Notice($"Fitting {options.Bands} band{(options.Bands == 1 ? "" : "s")}...");
+        Task.Run(() => AutoFit.Fit(measured, target.At, graphic.At, options, fs))
+            .ContinueWith(t =>
+            {
+                _fitting = false;
+                if (t.IsFaulted)
+                {
+                    Error("Fit failed: " + t.Exception!.GetBaseException().Message);
+                    return;
+                }
+
+                var bands = t.Result.Bands;
+                Edit(s =>
+                {
+                    var next = (BandParameters[])s.Bands.Clone();
+                    for (int i = 0; i < bands.Length; i++) next[i] = bands[i];
+                    return s with { Bands = next, BandCount = bands.Length };
+                });
+                Edit(s => s with { PreampDb = _session.SuggestedPreampDb() }, recordUndo: false);
+                Changed();
+
+                if (_session.Residual() is { } r && double.IsFinite(r.RmsDb))
+                {
+                    Notice($"Fitted {bands.Length} bands. Residual {r.RmsDb:0.00} dB RMS, worst {r.WorstDb:+0.0;-0.0} dB at {Hz(r.WorstHz)}.");
+                }
+            }, TaskScheduler.FromCurrentSynchronizationContext());
+    }
+
+    static string Hz(double f) => f >= 1000.0 ? $"{f / 1000.0:0.0#} kHz" : $"{f:0} Hz";
 
     void ImportMeasurement(string path)
     {

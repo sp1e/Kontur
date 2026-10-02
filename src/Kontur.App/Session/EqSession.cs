@@ -163,7 +163,8 @@ public sealed class EqSession
             double db = CompositeDb(f) - Current.PreampDb;
             if (db > peak) peak = db;
         }
-        return peak <= 0.0 ? 0.0 : -Math.Round(peak, 1);
+        // Round toward more headroom: rounding to nearest left a 5.03 dB peak at +0.03 dB.
+        return peak <= 0.0 ? 0.0 : -Math.Ceiling(peak * 10.0 - 1e-9) / 10.0;
     }
 
     public double PeakDb()

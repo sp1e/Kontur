@@ -71,7 +71,14 @@ clicks through the desktop are unreliable here - display scaling moves the windo
 3. ~~Bundle the fonts~~ DONE 2026-10-02: `ui/fonts/` (Fontsource latin subsets, OFL 1.1 licences
    alongside, 184 KB), `ui/fonts.css`. Verified in the app: all three faces load from
    `kontur.local`, zero off-origin requests.
-4. Correction auto-fit: fit N parametric bands to measured -> target.
+4. ~~Correction auto-fit~~ DONE 2026-10-02: `Kontur.Dsp.Measurement.AutoFit` (spec 6): stagewise
+   greedy seed + Levenberg-Marquardt, box constraints, shelves in slots 1/N from 3 bands, taper
+   8-16 kHz, accepts only cost-lowering steps (so N never fits worse than N-1). `AutoFitTests` (8):
+   recovery, monotonic N=1..20, taper, bounds, determinism, auto-preamp, timing (20 bands ~1.5 s,
+   hence `Task.Run` in the bridge). UI: "Fit bands" + count on the Correction screen, message
+   `autoFit {n}`; one undo step; preamp set after. Verified in the app on the synthetic file:
+   RMS 3.33 -> 0.03 dB with 8 bands. Also fixed: `SuggestedPreampDb` rounded to nearest and could
+   leave +0.03 dB; it now rounds toward headroom (peak -0.07 dB after the fit).
 5. Self-contained single-file publish + installer.
 6. Publish Kontur on sp1e.se with a matching icon (Simon, 2026-10-01). Follow the `sp1e-site` skill; needs step 5's build as the download.
 

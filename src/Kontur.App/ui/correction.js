@@ -58,10 +58,24 @@ function withMeasurement(s) {
     F.el('div', { class: 'sec' }, F.el('div', { class: 'lbl' }, 'Residual, 20 Hz – 10 kHz'), res,
       F.el('p', { class: 'prose', style: 'font-size:12.5px;color:#78849B' },
         'Measured + EQ against the target, aligned over 300 Hz – 3 kHz. Above 10 kHz a measurement moves with seating more than any EQ should chase.')),
-    F.el('div', { class: 'sec' }, F.el('div', { class: 'lbl' }, 'Bands'),
+    F.el('div', { class: 'sec' }, F.el('div', { class: 'lbl' }, 'Bands'), fitRow(),
       F.el('p', { class: 'prose', style: 'font-size:12.5px' },
-        `${s.bandCount} parametric band${s.bandCount === 1 ? '' : 's'} active. Edit them on the Parametric screen; this plot follows.`)),
+        `${s.bandCount} parametric band${s.bandCount === 1 ? '' : 's'} active. Fitting replaces them in one undo step, sets the preamp so nothing clips, and leaves the top octave alone – above 8 kHz a measurement is mostly the coupler. Edit the result on the Parametric screen; this plot follows.`)),
   ];
+}
+
+function fitRow() {
+  const n = ctx.ui.fitBands ?? 8;
+  const input = F.el('input', { class: 'tiltin num', value: String(n), title: 'Bands to fit, 1 to 20' });
+  input.addEventListener('change', () => {
+    const v = Math.round(parseFloat(input.value));
+    ctx.ui.fitBands = isFinite(v) ? Math.max(1, Math.min(20, v)) : 8;
+    input.value = String(ctx.ui.fitBands);
+  });
+  return F.el('div', { class: 'row' },
+    F.el('button', { class: 'chip on', onclick: () => ctx.send({ type: 'autoFit', n: ctx.ui.fitBands ?? 8 }) }, 'Fit bands'),
+    input,
+    F.el('span', { class: 'num', style: 'font-size:11px;color:#78849B' }, 'bands; from 3 the first and last are shelves'));
 }
 
 function targetSection(s) {
