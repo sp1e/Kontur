@@ -57,6 +57,10 @@ clicks through the desktop are unreliable here - display scaling moves the windo
 
 ## Next steps, in order
 
+> **2026-10-02 03:18, overnight stop.** Commits `831b14d` and `67f7b25` (+ this note) are LOCAL ONLY:
+> overnight rule was no outward steps without Simon's yes. Morning: push to sp1e (see recipe below),
+> then step 5. Step 6 (sp1e.se) is public and waits for Simon's explicit go.
+
 1. ~~Modernise NAudio~~ DONE 2026-10-01: `WasapiPlayerBuilder` (MMCSS "Pro Audio", capability
    check before `Init`), `CreateAudioClient()` disposed per use, `CS0618` suppression removed. The
    status bar now shows the format the device receives (`player.format`) and the granted buffer.
