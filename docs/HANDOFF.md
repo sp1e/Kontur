@@ -1,6 +1,11 @@
 # Kontur — dev handoff
 
-**Updated:** 2026-10-01 · **Repo:** `%USERPROFILE%\Claude\Kontur` · **Branch:** `master`, no remote
+**Updated:** 2026-10-04 · **Repo:** `%USERPROFILE%\Claude\Kontur`, remote private `sp1e/Kontur` · **Branch:** `master`
+
+> **2026-10-04: Codex owns development** until Claude's weekly quota resets. Its rules are in
+> `AGENTS.md`, its state and backlog in `docs/CODEX_HANDOVER.md`, its work in
+> `docs/handoffs/codex-log.md`. Claude on return: read the log, review the PRs, verify on Windows
+> everything marked UNVERIFIED.
 **Read first:** `docs/superpowers/specs/2026-08-29-kontur-eq-design.md` (the spec is the authority),
 then `docs/superpowers/plans/2026-09-05-kontur-phase-1-dsp-core.md`, then `docs/design/UI-HANDOVER.md`.
 
@@ -26,7 +31,7 @@ toolchain this machine does not have.
 | `e8aaeb9` | Graphic fit on a dense grid (centre-matching rippled) |
 | `c04bc18` | **WebView2 shell + three screens** |
 
-Tests: `Kontur.Dsp.Tests` 88, `Kontur.Audio.Tests` 5, all green.
+Tests at that commit: `Kontur.Dsp.Tests` 88, `Kontur.Audio.Tests` 5, all green. (Later steps below add their own.)
 
 **Verified in the running app** (driven over CDP, see below): add bands by double-click, drag a
 node, Q by scroll, undo = one step per gesture, redo, parametric-to-graphic transfer, a synthetic
@@ -57,10 +62,6 @@ clicks through the desktop are unreliable here - display scaling moves the windo
 
 ## Next steps, in order
 
-> **2026-10-02 03:18, overnight stop.** Commits `831b14d` and `67f7b25` (+ this note) are LOCAL ONLY:
-> overnight rule was no outward steps without Simon's yes. Morning: push to sp1e (see recipe below),
-> then step 5. Step 6 (sp1e.se) is public and waits for Simon's explicit go.
-
 1. ~~Modernise NAudio~~ DONE 2026-10-01: `WasapiPlayerBuilder` (MMCSS "Pro Audio", capability
    check before `Init`), `CreateAudioClient()` disposed per use, `CS0618` suppression removed. The
    status bar now shows the format the device receives (`player.format`) and the granted buffer.
@@ -83,7 +84,8 @@ clicks through the desktop are unreliable here - display scaling moves the windo
    `autoFit {n}`; one undo step; preamp set after. Verified in the app on the synthetic file:
    RMS 3.33 -> 0.03 dB with 8 bands. Also fixed: `SuggestedPreampDb` rounded to nearest and could
    leave +0.03 dB; it now rounds toward headroom (peak -0.07 dB after the fit).
-5. Self-contained single-file publish + installer.
+5. Self-contained single-file publish + installer. **Handed to Codex as T1 (portable build + Windows CI)
+   and T7 (installer).** Proven 2026-10-04: an offline publish from Linux runs on this machine.
 6. Publish Kontur on sp1e.se with a matching icon (Simon, 2026-10-01). Follow the `sp1e-site` skill; needs step 5's build as the download.
 
 ## Facts about this machine that bite
@@ -112,5 +114,6 @@ clicks through the desktop are unreliable here - display scaling moves the windo
 
 - No verified Momentum 5 frequency-response measurement exists publicly; the correction screen
   must show the honest empty state until one is imported. Never ship a fabricated curve.
-- Remote: private `sp1e/Kontur` (Simon asked 2026-10-01). Push with `GH_TOKEN` set to the sp1e token, not the active gh account.
+- Remote: private `sp1e/Kontur` (Simon asked 2026-10-01). Push with `GH_TOKEN=$(gh auth token --user sp1e)`
+  and `-c credential.helper= -c "credential.helper=!gh auth git-credential"`; push as `sp1e` even when another gh account is active.
 - Solo and band enable/type changes are not crossfaded yet (spec 4.6 asks for solo at 5 ms).
