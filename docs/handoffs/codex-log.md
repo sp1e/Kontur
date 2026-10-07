@@ -28,3 +28,8 @@ UNVERIFIED: the first CI run (it starts when the branch is pushed / the PR opens
 UNVERIFIED (machine, not build): launch time. On 2026-10-07 every process start on this machine took ~30 s (`cmd /c exit` 36 s), the unchanged 2026-10-02 Debug build included; a launch timing taken today says nothing about Kontur.
 Mutation check: the folder check, as above. No engine change.
 Open: Simon decides by merging — Windows runner minutes count double on a private repo.
+
+## 2026-10-07 — PAUSED (Simon: "pausa dev här", machine semi-hung)
+Done: T1 committed locally on `claude/t1-windows-ci` (c3e29ac), gate green on Windows. Not pushed, no PR.
+NOT APPROVED: the first CI run and the Linux profile publish never ran. No new work started.
+Resume at: Simon says "fortsätt dev" -> his yes for push + PR of T1, then T2 on its own branch.
