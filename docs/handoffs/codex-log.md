@@ -13,3 +13,15 @@ PROVEN: `node --check` on each `ui/*.js` copied to `.mjs` -> all parse; a delibe
 UNVERIFIED (needs Windows): nothing new beyond the above.
 Mutation check: n/a (no engine change).
 Open: none. Start at T1.
+
+## 2026-10-07 — T2 Crossfade solo, enable, bypass-per-band and type changes — Claude, branch `claude/t2-crossfade` (based on master, not on T1)
+Changed: `EqEngine` keeps a second `EqBand` per slot. A structural change - type, slope, routing, or whether the band is heard (enable, per-band bypass, solo, band count) - swaps the running band into the fade-out slot, where it keeps its state, and fades the target in over 5 ms, equal-gain. Audibility is now the applied state, decided in `Advance`, not read from the targets mid-block. New `CrossfadeTests`.
+Decided: the band switched in starts from rest (`Reset`) - because a band that resumes its old state replays old audio; a Q 16 bell rings for 51 ms, ten fade lengths.
+Decided: a structural change that arrives during a fade waits for it to end (at most 5 ms) - because restarting drops the old filter's remaining share in one sample, which is the click.
+Decided: "remove band" and "add band" (band count) are audibility changes and fade like enable.
+PROVEN: `dotnet build Kontur.sln -warnaserror` -> 0/0; `dotnet test Kontur.sln` (Windows) -> Audio 5/5, Dsp 119/119
+PROVEN: bound per case = 1.25 x (w*max(aOld,aNew) + (aOld+aNew)*pi/(2*fade)), derived like `SmoothingTests`; all ten structural cases stay under it smoothed and exceed it unsmoothed
+Mutation check (script, each mutation alone, then restored): restart mid-fade -> `ToggleInsideARunningFade_WaitsInsteadOfRestarting` red; equal-power -> `FadeBetweenIdenticalOutputs_IsTransparent` red; no `Reset` of the new band -> `BandSwitchedBackIn_NeverReplaysOldAudio` red; fade that never reaches 1 -> that test and `SettledEngine_IsBitIdenticalToAnUnsmoothedOne` red; no fade at all -> seven structural cases + the toggle test red.
+Mutation note: with no fade, the three turn-on cases (enable, unsolo, add band) stay green - a band switched in from rest is already click-free on a sine; their unsmoothed comparison fails because the old engine resumed stale state. Those cases guard the reset; the fade is the extra margin.
+UNVERIFIED (needs Windows, by ear): toggling solo/enable/type while music plays through the app.
+Open: none.
