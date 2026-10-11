@@ -147,7 +147,13 @@ public sealed class EqEngine
 
     public void Reset()
     {
-        for (int i = 0; i < Capacity; i++) _bands[i].Reset();
+        // Both configurations can be audible during a structural fade. Clear their
+        // signal history while preserving the transition and any queued target.
+        for (int i = 0; i < Capacity; i++)
+        {
+            _bands[i].Reset();
+            _fadeBands[i].Reset();
+        }
     }
 
     private bool AnySoloed()

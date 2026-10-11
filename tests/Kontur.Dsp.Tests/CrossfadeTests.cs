@@ -188,6 +188,39 @@ public class CrossfadeTests
         }
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ResetDuringAFade_DoesNotReplayOldAudio(bool changeType)
+    {
+        var ringing = BandParameters.Default(Hz) with { GainDb = 12.0, Q = 16.0 };
+        var e = Engine(true, new[] { ringing }, 1);
+        var l = new double[64];
+        var r = new double[64];
+        long n = 0;
+        for (int k = 0; k < 200; k++)
+        {
+            for (int i = 0; i < l.Length; i++, n++)
+                l[i] = r[i] = Math.Cos(2.0 * Math.PI * Hz / Fs * n);
+            e.ProcessBlock(l, r);
+        }
+
+        e.SetBand(0, changeType
+            ? ringing with { Type = FilterType.LowShelf }
+            : ringing with { Enabled = false });
+        e.ProcessBlock(l, r); // 64 samples into the 240-sample structural fade.
+        e.Reset();
+
+        for (int k = 0; k < 10; k++)
+        {
+            Array.Clear(l);
+            Array.Clear(r);
+            e.ProcessBlock(l, r);
+            Assert.All(l, x => Assert.Equal(0.0, x));
+            Assert.All(r, x => Assert.Equal(0.0, x));
+        }
+    }
+
     [Fact]
     public void SettledEngine_IsBitIdenticalToAnUnsmoothedOne()
     {
