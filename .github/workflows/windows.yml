@@ -1,0 +1,58 @@
+# The Windows half of the gate. Linux (scripts/check.sh) cannot run Kontur.Audio.Tests or build a
+# runnable app; this job does both, and keeps the portable build as an artifact.
+# Private repo: Windows runner minutes count double against the Actions quota.
+name: windows
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-publish:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      DOTNET_NOLOGO: 1
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Build (warnings are errors)
+        run: dotnet build Kontur.sln -c Release -warnaserror
+
+      # Every test project, Kontur.Audio.Tests included - the only place it runs before a merge.
+      - name: Test
+        run: dotnet test Kontur.sln -c Release --no-build
+
+      - name: Publish (win-x64, self-contained, single file)
+        run: dotnet publish src/Kontur.App -p:PublishProfile=win-x64
+
+      # The profile promises exactly Kontur.exe + ui/. Fail loudly if a .pdb, a package .xml or a
+      # loose native dll slips back in, rather than shipping it.
+      - name: Check the publish folder
+        shell: pwsh
+        run: |
+          $dir = 'src/Kontur.App/bin/publish/win-x64'
+          $top = Get-ChildItem $dir | ForEach-Object Name | Sort-Object
+          if (($top -join ',') -ne 'Kontur.exe,ui') { throw "unexpected publish contents: $($top -join ', ')" }
+          if (-not (Test-Path "$dir/ui/index.html")) { throw 'ui/index.html missing' }
+          '{0:N1} MB Kontur.exe' -f ((Get-Item "$dir/Kontur.exe").Length / 1MB)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kontur-win-x64
+          path: src/Kontur.App/bin/publish/win-x64/
+          if-no-files-found: error
+          retention-days: 14

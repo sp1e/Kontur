@@ -86,6 +86,9 @@ clicks through the desktop are unreliable here - display scaling moves the windo
    leave +0.03 dB; it now rounds toward headroom (peak -0.07 dB after the fit).
 5. Self-contained single-file publish + installer. **Handed to Codex as T1 (portable build + Windows CI)
    and T7 (installer).** Proven 2026-10-04: an offline publish from Linux runs on this machine.
+   - [x] T1 (2026-10-07, Claude — Codex had not started): publish profile `win-x64` and
+     `.github/workflows/windows.yml` (build, every test project, publish, artifact `Kontur-win-x64`).
+   - [ ] T7 installer.
 6. Publish Kontur on sp1e.se with a matching icon (Simon, 2026-10-01). Follow the `sp1e-site` skill; needs step 5's build as the download.
 
 ## Facts about this machine that bite
@@ -94,7 +97,8 @@ clicks through the desktop are unreliable here - display scaling moves the windo
   runtime 9.0.17 incl. `WindowsDesktop.App`). **Never set `DOTNET_ROOT`** — it broke every system .NET app before.
 - **System .NET has 8.0.30 and 10.0.10, no 9.** Built `.exe` apphosts fail to launch; run the `.dll`
   via the portable `dotnet.exe`, or publish self-contained for release:
-  `dotnet publish <proj> -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true`
+  `dotnet publish src/Kontur.App -p:PublishProfile=win-x64` → `src/Kontur.App/bin/publish/win-x64/`
+  (`Kontur.exe` + `ui/`, nothing else).
 - `dotnet run` sets cwd to the project folder — pass absolute paths.
 - NAudio 3.0.1: WASAPI types only resolve under a `*-windows` TFM.
 - No admin rights, no MSVC/CMake/Rust. WebView2 runtime 151 present.
