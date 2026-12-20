@@ -30,7 +30,7 @@ is still missing. Everything below is **proven** unless it says otherwise; the p
 | Area | What exists | Proven by |
 |---|---|---|
 | DSP core | TPT SVF (Simper); bell, low/high shelf, low/high cut, notch, band-pass, tilt, all-pass; Butterworth cuts 6–96 dB/oct; L/R/M/S routing; solo; preamp | Golden vectors against an RBJ oracle; zero-allocation tests |
-| Smoothing | 20 ms one-pole glide of log f, log Q and dB per 64-sample block; per-sample preamp glide; 5 ms equal-gain bypass crossfade | `SmoothingTests`; mutation-checked (re-adding `Reset()` and an instant glide both turn tests red) |
+| Smoothing | 20 ms one-pole glide of log f, log Q and dB per 64-sample block; per-sample preamp glide; 5 ms equal-gain bypass crossfade; 5 ms equal-gain per-band crossfade for type, slope, routing and audibility (T2, 2026-10-07, `CrossfadeTests`) | `SmoothingTests`; mutation-checked (re-adding `Reset()` and an instant glide both turn tests red) |
 | Graphic bank | 10/15/20/31 bands, exact base-2 centres (ISO labels only), constant-Q, ±12 dB, dense least-squares fit | `GraphicTests` |
 | Measurement | AutoEq CSV, REW, generic two-column, `;` + decimal comma; rejects rather than guesses | `MeasurementTests` |
 | Presets | Equalizer APO / AutoEq `ParametricEQ.txt` import and export, lossless round trip | `PresetRoundTripTests` |
@@ -42,7 +42,7 @@ is still missing. Everything below is **proven** unless it says otherwise; the p
 | Portable build | `dotnet publish src/Kontur.App -p:PublishProfile=win-x64` (add `-p:EnableWindowsTargeting=true` on Linux). The flag form `-r win-x64 --self-contained -p:PublishSingleFile=true` was proven **from Linux, offline** after `codex-setup.sh`; the profile form is proven on Windows only | 2026-10-04: the Linux-built `Kontur.exe` launched on the Windows machine, which has no system .NET 9; page loaded, engine answered, fonts loaded |
 | Cloud setup | `scripts/codex-setup.sh` + `scripts/check.sh` | 2026-10-04: setup in a plain Ubuntu 24.04 container with internet, then the gate in a fresh container with `--network none`, no ICU, no node |
 
-**Not built:** the analyser (spec 4.7, a Phase 2 item); the solo/enable/type crossfade (4.6);
+**Not built:** the analyser (spec 4.7, a Phase 2 item);
 natural and linear phase (4.4); saturation and oversampling (4.5); a preview with fit error before
 the graphic view takes over the parametric curve (7.2); Alt+wheel fine Q and the right-click type
 menu (7.1; fine Q is on Shift today); the loopback bridge and dynamic EQ (Phase 4); an installer;
@@ -130,7 +130,7 @@ the PR says so in its title: `[needs Windows]`.
   profile produces `Kontur.exe` + `ui/`. You cannot see the first CI run — say so; Simon looks at
   the Actions tab after merge.
 
-### T2 — Crossfade solo, enable, bypass-per-band and type changes (spec 4.6) ☐
+### T2 — Crossfade solo, enable, bypass-per-band and type changes (spec 4.6) ☑ (Claude, 2026-10-07)
 Today `EqEngine.Advance()` snaps type, slope, routing, enable, per-band bypass and solo at once,
 which clicks. Fade them over 5 ms, equal-gain (see the comment in `EqEngine.Run` for why not
 equal-power). Pre-allocate whatever the fade needs (e.g. a second `EqBand` per slot) — the process

@@ -33,7 +33,8 @@ first pair, and mixing. It is work in progress. There is no installer or release
 - **Playback through WASAPI.** Kontur asks for exclusive mode first. If the device refuses, it plays in shared mode and
   says so in the status bar.
 - **Automatic preamp** that keeps the curve's peak at or below 0 dB.
-- **Click-free changes.** Frequency, gain and Q glide over 20 ms, and bypass crossfades over 5 ms.
+- **Click-free changes.** Frequency, gain and Q glide over 20 ms. Bypass, solo, filter type, slope, routing and switching a
+  band on or off crossfade over 5 ms.
 - **A/B slots, undo and redo.** One drag is one undo step. Your session is saved and comes back at the next start.
 
 ## The three screens
@@ -158,8 +159,6 @@ The DSP engine, the three screens, correction with automatic fitting, playback a
 of the [design specification](docs/superpowers/specs/2026-08-29-kontur-eq-design.md) are missing:
 
 - the spectrum analyser behind the curve
-- crossfades when you solo a band, switch it on or off, or change its type (in
-  [pull request 1](https://github.com/sp1e/Kontur/pull/1))
 - natural and linear phase, saturation and oversampling
 - a preview of the fit error before the graphic view takes over a parametric curve
 - system-wide sound through a loopback bridge, and dynamic EQ

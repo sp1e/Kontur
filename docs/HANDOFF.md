@@ -120,4 +120,6 @@ clicks through the desktop are unreliable here - display scaling moves the windo
   must show the honest empty state until one is imported. Never ship a fabricated curve.
 - Remote: `sp1e/Kontur`, created 2026-10-01 and made ready for public reading 2026-12-20. Push with `GH_TOKEN=$(gh auth token --user sp1e)`
   and `-c credential.helper= -c "credential.helper=!gh auth git-credential"`; push as `sp1e` even when another gh account is active.
-- Solo and band enable/type changes are not crossfaded yet (spec 4.6 asks for solo at 5 ms).
+- ~~Solo and band enable/type changes are not crossfaded yet~~ DONE 2026-10-07 (T2): type, slope,
+  routing and audibility (enable, per-band bypass, solo, band count) crossfade per band over 5 ms,
+  equal-gain, with a second `EqBand` per slot; the band switched in starts from rest. `CrossfadeTests`.
