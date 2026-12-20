@@ -1,6 +1,6 @@
 # Kontur — dev handoff
 
-**Updated:** 2026-10-04 · **Repo:** `%USERPROFILE%\Claude\Kontur`, remote private `sp1e/Kontur` · **Branch:** `master`
+**Updated:** 2026-10-04 · **Repo:** `%USERPROFILE%\Claude\Kontur`, remote `sp1e/Kontur` · **Branch:** `master`
 
 > **2026-10-04: Codex owns development** until Claude's weekly quota resets. Its rules are in
 > `AGENTS.md`, its state and backlog in `docs/CODEX_HANDOVER.md`, its work in
@@ -20,16 +20,16 @@ toolchain this machine does not have.
 
 | Commit | What |
 |---|---|
-| `e23511b` `af71829` | Spec; bandpass corrected to `m1 = k` |
-| `808adee` | UI design handover |
-| `3c1727f` | Phase 1 engine, 64 tests |
-| `d2c6f18` `8cbff2a` | Design canvas under `docs/design/canvas/` |
-| `22ab9a8` | `Kontur.Audio`: WASAPI enumerate + exclusive probe, player with shared fallback |
-| `39702c0` | Graphic bank (10/15/20/31), measurement parser, AutoEq/APO preset import, residual stats |
-| `40f0920` | Lock-free `EqChain` (UI publishes immutable `ChainState`, audio thread swaps it in per block), looping |
-| `06aea73` | APO preset export with lossless round trip |
-| `e8aaeb9` | Graphic fit on a dense grid (centre-matching rippled) |
-| `c04bc18` | **WebView2 shell + three screens** |
+| `38526a9` `0bba0f6` | Spec; bandpass corrected to `m1 = k` |
+| `d6d7991` | UI design handover |
+| `34fb674` | Phase 1 engine, 64 tests |
+| `4289dbb` `85f6e35` | Design canvas under `docs/design/canvas/` |
+| `15dae08` | `Kontur.Audio`: WASAPI enumerate + exclusive probe, player with shared fallback |
+| `b70ef5d` | Graphic bank (10/15/20/31), measurement parser, AutoEq/APO preset import, residual stats |
+| `fe0c90a` | Lock-free `EqChain` (UI publishes immutable `ChainState`, audio thread swaps it in per block), looping |
+| `a204776` | APO preset export with lossless round trip |
+| `6dae09d` | Graphic fit on a dense grid (centre-matching rippled) |
+| `5fe2baf` | **WebView2 shell + three screens** |
 
 Tests at that commit: `Kontur.Dsp.Tests` 88, `Kontur.Audio.Tests` 5, all green. (Later steps below add their own.)
 
@@ -86,6 +86,9 @@ clicks through the desktop are unreliable here - display scaling moves the windo
    leave +0.03 dB; it now rounds toward headroom (peak -0.07 dB after the fit).
 5. Self-contained single-file publish + installer. **Handed to Codex as T1 (portable build + Windows CI)
    and T7 (installer).** Proven 2026-10-04: an offline publish from Linux runs on this machine.
+   - [x] T1 (2026-10-07, Claude — Codex had not started): publish profile `win-x64` and
+     `.github/workflows/windows.yml` (build, every test project, publish, artifact `Kontur-win-x64`).
+   - [ ] T7 installer.
 6. Publish Kontur on sp1e.se with a matching icon (Simon, 2026-10-01). Follow the `sp1e-site` skill; needs step 5's build as the download.
 
 ## Facts about this machine that bite
@@ -94,7 +97,8 @@ clicks through the desktop are unreliable here - display scaling moves the windo
   runtime 9.0.17 incl. `WindowsDesktop.App`). **Never set `DOTNET_ROOT`** — it broke every system .NET app before.
 - **System .NET has 8.0.30 and 10.0.10, no 9.** Built `.exe` apphosts fail to launch; run the `.dll`
   via the portable `dotnet.exe`, or publish self-contained for release:
-  `dotnet publish <proj> -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true`
+  `dotnet publish src/Kontur.App -p:PublishProfile=win-x64` → `src/Kontur.App/bin/publish/win-x64/`
+  (`Kontur.exe` + `ui/`, nothing else).
 - `dotnet run` sets cwd to the project folder — pass absolute paths.
 - NAudio 3.0.1: WASAPI types only resolve under a `*-windows` TFM.
 - No admin rights, no MSVC/CMake/Rust. WebView2 runtime 151 present.
@@ -114,7 +118,7 @@ clicks through the desktop are unreliable here - display scaling moves the windo
 
 - No verified Momentum 5 frequency-response measurement exists publicly; the correction screen
   must show the honest empty state until one is imported. Never ship a fabricated curve.
-- Remote: private `sp1e/Kontur` (Simon asked 2026-10-01). Push with `GH_TOKEN=$(gh auth token --user sp1e)`
+- Remote: `sp1e/Kontur`, created 2026-10-01 and made ready for public reading 2026-12-20. Push with `GH_TOKEN=$(gh auth token --user sp1e)`
   and `-c credential.helper= -c "credential.helper=!gh auth git-credential"`; push as `sp1e` even when another gh account is active.
 - ~~Solo and band enable/type changes are not crossfaded yet~~ DONE 2026-10-07 (T2): type, slope,
   routing and audibility (enable, per-band bypass, solo, band count) crossfade per band over 5 ms,

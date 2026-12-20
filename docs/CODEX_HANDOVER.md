@@ -39,7 +39,7 @@ is still missing. Everything below is **proven** unless it says otherwise; the p
 | Audio | Lock-free `EqChain`; `WasapiPlayerBuilder`, exclusive first with an honest shared fallback; status shows the format the device receives | Windows only: `Kontur.Audio.Tests`; playback through Momentum 5 in exclusive mode, 48 kHz / 16-bit (2026-10-01) |
 | App | WPF + WebView2 on `https://kontur.local/`; Parametric, Graphic and Correction screens; undo per gesture; A/B; session save | Driven over CDP in the running app (2026-10-01/02) |
 | Fonts | Bundled, OFL; the page makes no off-origin request | Checked in the app (2026-10-02) |
-| Portable build | `dotnet publish -r win-x64 --self-contained -p:PublishSingleFile=true` works **from Linux, offline** after `codex-setup.sh` | 2026-10-04: the Linux-built `Kontur.exe` launched on the Windows machine, which has no system .NET 9; page loaded, engine answered, fonts loaded |
+| Portable build | `dotnet publish src/Kontur.App -p:PublishProfile=win-x64` (add `-p:EnableWindowsTargeting=true` on Linux). The flag form `-r win-x64 --self-contained -p:PublishSingleFile=true` was proven **from Linux, offline** after `codex-setup.sh`; the profile form is proven on Windows only | 2026-10-04: the Linux-built `Kontur.exe` launched on the Windows machine, which has no system .NET 9; page loaded, engine answered, fonts loaded |
 | Cloud setup | `scripts/codex-setup.sh` + `scripts/check.sh` | 2026-10-04: setup in a plain Ubuntu 24.04 container with internet, then the gate in a fresh container with `--network none`, no ICU, no node |
 
 **Not built:** the analyser (spec 4.7, a Phase 2 item);
@@ -116,7 +116,7 @@ use `check.sh`.
 Tick a task here and in `docs/HANDOFF.md` when its PR is ready. Where a task says UNVERIFIED,
 the PR says so in its title: `[needs Windows]`.
 
-### T1 — Windows CI and the portable build (step 5a) ☐
+### T1 — Windows CI and the portable build (step 5a) ☑ (Claude, 2026-10-07)
 *Why first:* it is the only way anything Windows-only gets run before Claude is back.
 - `.github/workflows/windows.yml` on `windows-latest`: setup-dotnet 9.0.x; `dotnet test Kontur.sln
   -c Release` (this runs `Kontur.Audio.Tests`); `dotnet publish src/Kontur.App -c Release -r win-x64
@@ -124,7 +124,7 @@ the PR says so in its title: `[needs Windows]`.
   upload the folder as artifact `Kontur-win-x64`. Triggers: push to `master`, pull requests.
 - Move the publish properties into a publish profile so the command is short and the same
   everywhere. Leave `.pdb` and the WebView2 `.xml` docs out of the artifact.
-- Note in the PR: private-repo Actions minutes count double on Windows runners. **Simon decides**
+- Note in the PR if the workflow would cost Actions minutes; standard runners are free for a public repo. **Simon decides**
   by merging.
 - *Acceptance:* `check.sh` green; workflow file valid YAML; a local `dotnet publish` with the
   profile produces `Kontur.exe` + `ui/`. You cannot see the first CI run — say so; Simon looks at
