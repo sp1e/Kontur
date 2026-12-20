@@ -20,16 +20,16 @@ toolchain this machine does not have.
 
 | Commit | What |
 |---|---|
-| `e23511b` `af71829` | Spec; bandpass corrected to `m1 = k` |
-| `808adee` | UI design handover |
-| `3c1727f` | Phase 1 engine, 64 tests |
-| `d2c6f18` `8cbff2a` | Design canvas under `docs/design/canvas/` |
-| `22ab9a8` | `Kontur.Audio`: WASAPI enumerate + exclusive probe, player with shared fallback |
-| `39702c0` | Graphic bank (10/15/20/31), measurement parser, AutoEq/APO preset import, residual stats |
-| `40f0920` | Lock-free `EqChain` (UI publishes immutable `ChainState`, audio thread swaps it in per block), looping |
-| `06aea73` | APO preset export with lossless round trip |
-| `e8aaeb9` | Graphic fit on a dense grid (centre-matching rippled) |
-| `c04bc18` | **WebView2 shell + three screens** |
+| `38526a9` `0bba0f6` | Spec; bandpass corrected to `m1 = k` |
+| `d6d7991` | UI design handover |
+| `34fb674` | Phase 1 engine, 64 tests |
+| `4289dbb` `85f6e35` | Design canvas under `docs/design/canvas/` |
+| `15dae08` | `Kontur.Audio`: WASAPI enumerate + exclusive probe, player with shared fallback |
+| `b70ef5d` | Graphic bank (10/15/20/31), measurement parser, AutoEq/APO preset import, residual stats |
+| `fe0c90a` | Lock-free `EqChain` (UI publishes immutable `ChainState`, audio thread swaps it in per block), looping |
+| `a204776` | APO preset export with lossless round trip |
+| `6dae09d` | Graphic fit on a dense grid (centre-matching rippled) |
+| `5fe2baf` | **WebView2 shell + three screens** |
 
 Tests at that commit: `Kontur.Dsp.Tests` 88, `Kontur.Audio.Tests` 5, all green. (Later steps below add their own.)
 
