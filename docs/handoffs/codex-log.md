@@ -33,3 +33,10 @@ Open: Simon decides by merging — Windows runner minutes count double on a priv
 Done: T1 committed locally on `claude/t1-windows-ci` (c3e29ac), gate green on Windows. Not pushed, no PR.
 NOT APPROVED: the first CI run and the Linux profile publish never ran. No new work started.
 Resume at: Simon says "fortsätt dev" -> his yes for push + PR of T1, then T2 on its own branch.
+
+## 2026-12-20 — README and cleanup before the repo goes public — Claude
+Changed: new `README.md`; personal folder paths in the docs replaced with `%USERPROFILE%`; "private" removed from the repo notes. No source code changed.
+PROVEN: `dotnet build Kontur.sln -warnaserror` -> 0 warnings, 0 errors; Dsp 104/104, Audio 5/5 (Windows, SDK 9.0.315)
+PROVEN: `dotnet publish src/Kontur.App -p:PublishProfile=win-x64` -> `Kontur.exe` + `ui/`
+Mutation check: n/a (no engine change).
+Open: the T2 pull request conflicts with `master` and waits for Simon.

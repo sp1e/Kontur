@@ -1,6 +1,6 @@
 # The Windows half of the gate. Linux (scripts/check.sh) cannot run Kontur.Audio.Tests or build a
 # runnable app; this job does both, and keeps the portable build as an artifact.
-# Private repo: Windows runner minutes count double against the Actions quota.
+# Standard Windows runners are free for a public repo.
 name: windows
 
 on:

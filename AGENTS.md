@@ -59,7 +59,7 @@ code yourself — e.g. an FFT — or stop and ask in the PR.
 
 ## Git
 
-- Repo `sp1e/Kontur` (private), default branch `master`.
+- Repo `sp1e/Kontur` (public), default branch `master`.
 - One task per branch `codex/<task-id>-<slug>`, one PR to `master`. Base every task on `master`;
   if it needs an unmerged PR, say so in the PR and stop rather than stacking guesses.
 - Conventional commits (`feat(dsp):`, `fix(app):`, `test:`, `docs:`); the body says *why*.

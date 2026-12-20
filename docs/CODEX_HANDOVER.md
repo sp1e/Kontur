@@ -124,7 +124,7 @@ the PR says so in its title: `[needs Windows]`.
   upload the folder as artifact `Kontur-win-x64`. Triggers: push to `master`, pull requests.
 - Move the publish properties into a publish profile so the command is short and the same
   everywhere. Leave `.pdb` and the WebView2 `.xml` docs out of the artifact.
-- Note in the PR: private-repo Actions minutes count double on Windows runners. **Simon decides**
+- Note in the PR if the workflow would cost Actions minutes; standard runners are free for a public repo. **Simon decides**
   by merging.
 - *Acceptance:* `check.sh` green; workflow file valid YAML; a local `dotnet publish` with the
   profile produces `Kontur.exe` + `ui/`. You cannot see the first CI run — say so; Simon looks at

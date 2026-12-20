@@ -1,6 +1,6 @@
 # Kontur — dev handoff
 
-**Updated:** 2026-10-04 · **Repo:** `%USERPROFILE%\Claude\Kontur`, remote private `sp1e/Kontur` · **Branch:** `master`
+**Updated:** 2026-10-04 · **Repo:** `%USERPROFILE%\Claude\Kontur`, remote `sp1e/Kontur` · **Branch:** `master`
 
 > **2026-10-04: Codex owns development** until Claude's weekly quota resets. Its rules are in
 > `AGENTS.md`, its state and backlog in `docs/CODEX_HANDOVER.md`, its work in
@@ -118,6 +118,6 @@ clicks through the desktop are unreliable here - display scaling moves the windo
 
 - No verified Momentum 5 frequency-response measurement exists publicly; the correction screen
   must show the honest empty state until one is imported. Never ship a fabricated curve.
-- Remote: private `sp1e/Kontur` (Simon asked 2026-10-01). Push with `GH_TOKEN=$(gh auth token --user sp1e)`
+- Remote: `sp1e/Kontur`, created 2026-10-01 and made ready for public reading 2026-12-20. Push with `GH_TOKEN=$(gh auth token --user sp1e)`
   and `-c credential.helper= -c "credential.helper=!gh auth git-credential"`; push as `sp1e` even when another gh account is active.
 - Solo and band enable/type changes are not crossfaded yet (spec 4.6 asks for solo at 5 ms).
