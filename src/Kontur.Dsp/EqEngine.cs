@@ -40,6 +40,7 @@ public sealed class EqEngine
     private double _preampTarget = 1.0;
     private double _preampGain = 1.0;
     private bool _bypassed;
+    private bool _smoothing;
     private double _wet = 1.0;
     private double _blockAlpha;
     private double _sampleAlpha;
@@ -73,8 +74,23 @@ public sealed class EqEngine
     }
 
     /// <summary>Glide parameter changes instead of applying them at once. For an engine that
-    /// processes audio; leave off for one that only answers MagnitudeDb.</summary>
-    public bool Smoothing { get; set; }
+    /// processes audio; leave off for one that only answers MagnitudeDb.
+    ///
+    /// Switching it mid-stream lands everything on its target. The two paths keep separate books:
+    /// the immediate one never updates the applied audibility, so without this the smoothing path
+    /// would take a sounding band for a silent one and fade it in from dry. Filter memory is kept,
+    /// so switching a settled engine is inaudible.</summary>
+    public bool Smoothing
+    {
+        get => _smoothing;
+        set
+        {
+            if (_smoothing == value) return;
+            _smoothing = value;
+            SnapAll();
+            _wet = _bypassed ? 0.0 : 1.0;
+        }
+    }
 
     public int Capacity { get; }
 

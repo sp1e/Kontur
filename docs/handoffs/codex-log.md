@@ -63,3 +63,14 @@ PROVEN: `dotnet build Kontur.sln -warnaserror` -> 0 warnings, 0 errors; Dsp 104/
 PROVEN: `dotnet publish src/Kontur.App -p:PublishProfile=win-x64` -> `Kontur.exe` + `ui/`
 Mutation check: n/a (no engine change).
 Open: the T2 pull request conflicts with `master` and waits for Simon.
+
+## 2026-12-20 — Switching `Smoothing` while the engine runs — Claude, branch `claude/fix-smoothing-toggle`
+Changed: `EqEngine.Smoothing` has a setter that lands bands, preamp, audibility and bypass on their targets when the value changes. Four new tests in `CrossfadeTests`.
+Why: a review finding on the T2 pull request. The immediate path never updates the applied audibility, so turning smoothing on made the engine treat a sounding band as silent and fade it in from dry.
+Scope: the app was not affected. `EqChain` sets `Smoothing` when it creates the engines and never changes it.
+Decided: the setter keeps filter memory, because clearing it would itself change the output of a settled engine.
+PROVEN (before the fix): a 100 Hz, +12 dB bell stepped 1.490 in one sample when smoothing went on, against a bound of 0.065. Turning it off mid-glide left the curve at 4.23 dB where the target is -6.69 dB. Off and on during a bypass fade left the signal partly wet.
+PROVEN: `dotnet build Kontur.sln -warnaserror` -> 0/0; Dsp 125/125, Audio 5/5 (Windows, SDK 9.0.315)
+Mutation check (each alone, in a copy): no `SnapAll` -> `SmoothingTurnedOnMidStream_ChangesNothing` and `SmoothingTurnedOffMidGlide_LandsOnTheTarget` red; no `_wet` line -> `SmoothingToggledDuringABypassFade_StaysDry` red; `Reset` added -> `SmoothingTurnedOnMidStream_ChangesNothing` red; an allocation added -> `TogglingSmoothing_AllocatesNothing` red.
+UNVERIFIED: nothing by ear; the app never takes this path.
+Open: none.

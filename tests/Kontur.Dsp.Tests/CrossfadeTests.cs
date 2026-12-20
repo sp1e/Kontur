@@ -290,4 +290,116 @@ public class CrossfadeTests
         long after = GC.GetAllocatedBytesForCurrentThread();
         Assert.Equal(0, after - before);
     }
+
+    [Fact]
+    public void SmoothingTurnedOnMidStream_ChangesNothing()
+    {
+        // Nothing about the curve changes, so the output must not either. If the switch leaves the
+        // engine believing the band was silent, it fades in from dry and drops 12 dB in one sample.
+        var e = Engine(false, new[] { Boost }, 1);
+        double a = Amplitude(e);
+        double step = MaxStep(e, 480, 30, (30, x => x.Smoothing = true));
+        double threshold = Threshold(a, a);
+        Assert.True(step < threshold, $"step {step:F5} >= bound {threshold:F5}");
+
+        var switched = Engine(false, new[] { Boost, Other }, 2);
+        var reference = Engine(false, new[] { Boost, Other }, 2);
+        switched.PreampDb = reference.PreampDb = -6.0;
+        AssertSameOutput(switched, reference, 10);
+        switched.Smoothing = true;
+        AssertSameOutput(switched, reference, 10);
+    }
+
+    [Fact]
+    public void SmoothingTurnedOffMidGlide_LandsOnTheTarget()
+    {
+        // "Off" means every change is immediate, so a glide and a fade in progress end at once.
+        var gliding = Boost with { FrequencyHz = 400.0, GainDb = -9.0 };
+        var fading = Other with { Type = FilterType.Notch };
+        var e = Engine(true, new[] { Boost, Other }, 2);
+        var l = new double[64];
+        var r = new double[64];
+        e.ProcessBlock(l, r);
+        e.SetBand(0, gliding);
+        e.SetBand(1, fading);
+        e.PreampDb = -6.0;
+        e.ProcessBlock(l, r);  // 64 samples into a 240-sample fade and a 20 ms glide
+        e.Smoothing = false;
+
+        var reference = Engine(false, new[] { gliding, fading }, 2);
+        reference.PreampDb = -6.0;
+        Assert.Equal(reference.MagnitudeDb(Hz), e.MagnitudeDb(Hz));
+        e.Reset();
+        reference.Reset();
+        AssertSameOutput(e, reference, 4);
+    }
+
+    [Fact]
+    public void SmoothingToggledDuringABypassFade_StaysDry()
+    {
+        // Off ends the bypass fade at fully dry; on again must not resume it from half wet.
+        var e = Engine(true, new[] { Boost }, 1);
+        var l = new double[64];
+        var r = new double[64];
+        for (int k = 0; k < 50; k++)
+        {
+            Array.Fill(l, Amp);
+            Array.Fill(r, Amp);
+            e.ProcessBlock(l, r);
+        }
+        e.Bypassed = true;
+        e.ProcessBlock(l, r);
+        e.Smoothing = false;
+        e.Smoothing = true;
+
+        var rng = new Random(7);
+        for (int i = 0; i < 64; i++) l[i] = r[i] = rng.NextDouble() - 0.5;
+        var dry = (double[])l.Clone();
+        e.ProcessBlock(l, r);
+        Assert.Equal(dry, l);
+        Assert.Equal(dry, r);
+    }
+
+    [Fact]
+    public void TogglingSmoothing_AllocatesNothing()
+    {
+        var e = Engine(true, new[] { Boost, Other }, 2);
+        var l = new double[64];
+        var r = new double[64];
+        e.ProcessBlock(l, r);
+        e.Smoothing = false;
+        e.Smoothing = true;
+
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (int k = 0; k < 100; k++)
+        {
+            e.SetBand(0, k % 2 == 0 ? Other : Boost);
+            e.ProcessBlock(l, r);
+            e.Smoothing = !e.Smoothing;
+        }
+        long after = GC.GetAllocatedBytesForCurrentThread();
+        Assert.Equal(0, after - before);
+    }
+
+    /// <summary>The same noise through both engines, compared bit for bit.</summary>
+    static void AssertSameOutput(EqEngine e, EqEngine reference, int blocks)
+    {
+        var rng = new Random(7);
+        var l = new double[480];
+        var r = new double[480];
+        var rl = new double[480];
+        var rr = new double[480];
+        for (int k = 0; k < blocks; k++)
+        {
+            for (int i = 0; i < 480; i++)
+            {
+                l[i] = rl[i] = rng.NextDouble() - 0.5;
+                r[i] = rr[i] = rng.NextDouble() - 0.5;
+            }
+            e.ProcessBlock(l, r);
+            reference.ProcessBlock(rl, rr);
+            Assert.Equal(rl, l);
+            Assert.Equal(rr, r);
+        }
+    }
 }
